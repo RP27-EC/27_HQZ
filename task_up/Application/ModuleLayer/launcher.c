@@ -77,6 +77,8 @@ static float launcher_tune_overshoot; // 本发越过目标量，count
 static float launcher_tune_peak; // 本发峰值转速，deg/s
 static uint8_t launcher_dial_stall_active; // 单发卡滞计时中，0/1
 static uint32_t launcher_dial_stall_tick; // 单发卡滞计时起点，ms
+static int64_t launcher_dial_retry_target; // 单发反退前的原目标，count
+static uint8_t launcher_dial_retry_valid; // 下一单发沿用原目标，0/1
 
 typedef struct
 {
@@ -842,6 +844,7 @@ static void Launcher_TuneDefault(void)
     launcher_tune.single_stall_speed_dps = LAUNCHER_DIAL_SINGLE_STALL_SPEED_DPS;
     launcher_tune.single_stall_output_raw = LAUNCHER_DIAL_SINGLE_STALL_OUTPUT_RAW;
     launcher_tune.single_stall_ms = LAUNCHER_DIAL_SINGLE_STALL_MS;
+    launcher_tune.single_reverse_counts = LAUNCHER_DIAL_SINGLE_REVERSE_ANGLE;
     launcher_tune.settle_speed_dps = (float)LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS;
     launcher_tune.settle_ms = LAUNCHER_DIAL_SINGLE_SETTLE_MS;
 }
@@ -899,8 +902,10 @@ static void Launcher_TuneClamp(void)
         Launcher_TuneClampF(launcher_tune.single_stall_output_raw, 100.0f, 2000.0f);
     launcher_tune.single_stall_ms =
         Launcher_TuneClampU(launcher_tune.single_stall_ms, 20u, 1000u);
+    launcher_tune.single_reverse_counts =
+        Launcher_TuneClampF(launcher_tune.single_reverse_counts, 4096.0f, 49152.0f);
     launcher_tune.settle_speed_dps =
-        Launcher_TuneClampF(launcher_tune.settle_speed_dps, 5.0f, 500.0f);
+        Launcher_TuneClampF(launcher_tune.settle_speed_dps, 5.0f, 3000.0f);
     launcher_tune.settle_ms =
         Launcher_TuneClampU(launcher_tune.settle_ms, 0u, 200u);
 }
@@ -1325,8 +1330,14 @@ static void Launcher_DialJamLock(uint32_t now)
 static void Launcher_DialJamReverse(uint32_t now, uint8_t single)
 {
     int64_t angle = (int64_t)Launcher_DialAngle();
+    if (single != 0u)
+    {
+        /* 记住没到的格位：反退超过半格时就近归格会落回上一格，重推须沿用原目标 */
+        launcher_dial_retry_target = launcher_dial_target;
+        launcher_dial_retry_valid = 1u;
+    }
     launcher_dial_target = angle - (int64_t)(LAUNCHER_DIAL_DIRECTION *
-        ((single != 0u) ? LAUNCHER_DIAL_SINGLE_REVERSE_ANGLE : LAUNCHER_DIAL_REVERSE_ANGLE));
+        ((single != 0u) ? launcher_tune.single_reverse_counts : LAUNCHER_DIAL_REVERSE_ANGLE));
     launcher_dial.state = LAUNCHER_REVERSE;
     launcher_dial.state_tick = now;
     launcher_dial.jam_phase = LAUNCHER_JAM_REVERSE;
@@ -1870,6 +1881,15 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
         launcher_dial.pending_single = 0u;
         launcher_dial_single_start = (int64_t)Launcher_DialAngle();
         launcher_dial_target = Launcher_DialNextCell();
+        if (launcher_dial_retry_valid != 0u)
+        {
+            launcher_dial_target = LauncherProfile_RetryTarget(
+                launcher_dial_single_start, launcher_dial_retry_target,
+                (LAUNCHER_DIAL_DIRECTION < 0.0f) ? -1 : 1,
+                (int64_t)LAUNCHER_DIAL_ONE_SHOT_ANGLE, (int64_t)LAUNCHER_DIAL_STOP_ERROR,
+                launcher_dial_target);
+            launcher_dial_retry_valid = 0u;
+        }
         launcher_dial.state = LAUNCHER_SINGLE;
         launcher_dial.state_tick = now;
         launcher_dial.settling = 0u;
@@ -1990,7 +2010,7 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             launcher_dial.reject_reason = LAUNCHER_DIAL_REJECT_TIMEOUT;
             launcher_tune.single_progress = LAUNCHER_DIAL_DIRECTION *
                 (float)((int64_t)Launcher_DialAngle() - launcher_dial_single_start);
-            /* 超时未到位且拨盘基本不动：按单发堵转反退1/4格，连续两次卸力锁。
+            /* 超时未到位且拨盘基本不动：按单发堵转反退（默认半格），连续两次卸力锁。
                不看起点位移，反退后重推卡在原处也计一次失败 */
             if ((Launcher_DialAtTarget(launcher_dial_target) == 0u) &&
                 (speed <= launcher_tune.single_stall_speed_dps))

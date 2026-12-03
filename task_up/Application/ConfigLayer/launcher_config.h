@@ -84,7 +84,7 @@
 #define LAUNCHER_DIAL_MAX_SPEED_DPS       7000u // 单发巡航与保持环速度上限，deg/s
 #define LAUNCHER_DIAL_ONE_SHOT_ANGLE      65536.0f // 每发电机位移，count
 #define LAUNCHER_DIAL_REVERSE_ANGLE       65536.0f // 堵转退让位移，count
-#define LAUNCHER_DIAL_SINGLE_REVERSE_ANGLE 16384.0f // 单发退让位移，count
+#define LAUNCHER_DIAL_SINGLE_REVERSE_ANGLE 32768.0f // 单发退让位移默认，count；半格，可在线调4096~49152，重推沿用原目标
 #define LAUNCHER_DIAL_STOP_ERROR          500.0f // 到位位置容差，count
 #define LAUNCHER_DIAL_SINGLE_TIMEOUT_MS   500u // 单发动作上限，ms
 #define LAUNCHER_DIAL_SINGLE_STALL_SPEED_DPS  100.0f // 单发卡滞转速上限，deg/s；超时时低于此值也按堵转

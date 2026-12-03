@@ -217,7 +217,8 @@ typedef struct
     float single_stall_speed_dps; // 单发卡滞转速上限，deg/s，超时判堵也用
     float single_stall_output_raw; // 单发卡滞电流指令下限，raw
     uint32_t single_stall_ms; // 单发卡滞连续确认，ms
-    float settle_speed_dps; // 单发到位转速上限，deg/s，5~500
+    float single_reverse_counts; // 单发堵转反退量，count，4096~49152
+    float settle_speed_dps; // 单发到位转速上限，deg/s，5~3000
     uint32_t settle_ms; // 单发到位连续确认，ms，0~200
     uint32_t par_clamped; // 参数被截断次数，次
 

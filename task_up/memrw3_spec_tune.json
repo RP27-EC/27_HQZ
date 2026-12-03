@@ -149,11 +149,15 @@
         },
         {
           "name": "launcher_tune.single_stall_ms",
-          "comment": "单发卡滞连续确认 ms，20~1000，默认150；判定后反退1/4格，连续2次卸力锁"
+          "comment": "单发卡滞连续确认 ms，20~1000，默认150；判定后按 single_reverse_counts 反退，连续2次卸力锁"
+        },
+        {
+          "name": "launcher_tune.single_reverse_counts",
+          "comment": "单发堵转反退量 count，4096~49152，默认32768（半格）；下一发补到原格位"
         },
         {
           "name": "launcher_tune.settle_speed_dps",
-          "comment": "单发到位转速上限 deg/s，5~500，默认500（实调）；进容差即交保持环"
+          "comment": "单发到位转速上限 deg/s，5~3000，默认500（实调）；进容差且低于此值即交保持环，带弹收尾来回晃可加大"
         },
         {
           "name": "launcher_tune.settle_ms",

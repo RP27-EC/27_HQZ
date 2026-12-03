@@ -49,6 +49,18 @@ LAUNCHER_PROFILE_INLINE int64_t LauncherProfile_NextCell(int64_t angle, int64_t 
     return grid + sign * (index + 1) * cell;
 }
 
+/* 单发堵转反退后的重推目标：沿供弹方向领先当前角超过 stop 且不超过两格时沿用原目标，
+ * 否则用 next（就近归格加一格）。反退超过半格时就近归格会退到上一格，必须沿用原目标 */
+LAUNCHER_PROFILE_INLINE int64_t LauncherProfile_RetryTarget(int64_t angle, int64_t retry,
+                                                            int dir, int64_t cell,
+                                                            int64_t stop, int64_t next)
+{
+    int64_t ahead = ((dir < 0) ? -1 : 1) * (retry - angle); /* 原目标领先量 */
+
+    if ((ahead > stop) && (ahead <= 2 * cell)) return retry;
+    return next;
+}
+
 /* 单发卡滞判定：转速不高于 speed_max 且电流指令不低于 output_min，
  * 连续 confirm_ms 返回1；条件中断即重新计时。since 为计时起点，ms。
  * output_min 必须低于速度环实际可达输出（kp*v + ki*integral_max），否则永不触发 */

@@ -130,8 +130,46 @@ static void check_stall(void)
           "wrap");
 }
 
+static void check_retry(void)
+{
+    const int64_t cell = 65536, stop = 500;
+    const int dirs[2] = {1, -1};
+    const int64_t grids[2] = {0, -700000};
+
+    for (int di = 0; di < 2; ++di)
+        for (int gi = 0; gi < 2; ++gi)
+        {
+            int64_t s = dirs[di], g = grids[gi];
+            int64_t target = g + s * cell;           /* 本发目标：下一格 */
+            int64_t stall = g + s * 4700;            /* 实测卡在过格位约4700 */
+            int64_t back;
+            int64_t next;
+
+            /* 反退半格、3/4格后就近归格都会落到上一格或原格，重推必须沿用原目标 */
+            back = stall - s * 32768;
+            next = LauncherProfile_NextCell(back, g, dirs[di], cell);
+            CHECK(LauncherProfile_RetryTarget(back, target, dirs[di], cell, stop, next) == target,
+                  "half dir=%d", dirs[di]);
+            back = stall - s * 49152;
+            next = LauncherProfile_NextCell(back, g, dirs[di], cell);
+            CHECK(next == g, "3/4 rounds back to grid dir=%d", dirs[di]);
+            CHECK(LauncherProfile_RetryTarget(back, target, dirs[di], cell, stop, next) == target,
+                  "3/4 dir=%d", dirs[di]);
+
+            /* 原目标已在身后或已到位：用 next */
+            CHECK(LauncherProfile_RetryTarget(target + s * 100, target, dirs[di], cell, stop, 777) == 777,
+                  "behind dir=%d", dirs[di]);
+            CHECK(LauncherProfile_RetryTarget(target - s * 400, target, dirs[di], cell, stop, 777) == 777,
+                  "within stop dir=%d", dirs[di]);
+            /* 被手动转远（超过两格）：用 next */
+            CHECK(LauncherProfile_RetryTarget(target - s * (2 * cell + 1), target, dirs[di], cell,
+                                              stop, 777) == 777, "too far dir=%d", dirs[di]);
+        }
+}
+
 int main(void)
 {
+    check_retry();
     check_speed();
     check_next_cell();
     check_stall();
