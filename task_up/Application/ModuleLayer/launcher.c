@@ -839,6 +839,7 @@ static void Launcher_TuneDefault(void)
     launcher_tune.single_jam_counts = LAUNCHER_DIAL_SINGLE_JAM_COUNTS;
     launcher_tune.settle_speed_dps = (float)LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS;
     launcher_tune.settle_ms = LAUNCHER_DIAL_SINGLE_SETTLE_MS;
+    launcher_tune.friction_band_counts = LAUNCHER_DIAL_SINGLE_FRICTION_BAND;
 }
 
 static float Launcher_TuneClampF(float value, float min, float max)
@@ -893,6 +894,9 @@ static void Launcher_TuneClamp(void)
         Launcher_TuneClampF(launcher_tune.settle_speed_dps, 5.0f, 500.0f);
     launcher_tune.settle_ms =
         Launcher_TuneClampU(launcher_tune.settle_ms, 0u, 200u);
+    launcher_tune.friction_band_counts =
+        Launcher_TuneClampF(launcher_tune.friction_band_counts,
+                            LAUNCHER_DIAL_STOP_ERROR, 32768.0f);
 }
 
 /* 记录堵转判定瞬间的快照 */
@@ -1011,14 +1015,15 @@ static void Launcher_DialPositionControl(int64_t target)
         launcher_dial_speed_pid.target - launcher_dial_speed_pid.measure;
     single_pid_ctrl(&launcher_dial_speed_pid);
 
-    /* 静摩擦补偿：未进容差时按误差方向叠加固定电流，进容差即撤除 */
+    /* 静摩擦补偿：只在单发、只朝供弹方向、离目标还远于 friction_band 时叠加；
+       近目标或已越过目标即撤除，避免在目标两侧正反推形成抖动 */
     drive = launcher_dial_speed_pid.out;
-    if ((launcher_tune.single_friction_raw > 0.0f) &&
-        (fabsf(launcher_dial_angle_pid.err) > LAUNCHER_DIAL_STOP_ERROR))
+    if ((launcher_dial.state == LAUNCHER_SINGLE) &&
+        (launcher_tune.single_friction_raw > 0.0f) &&
+        ((LAUNCHER_DIAL_DIRECTION * launcher_dial_angle_pid.err) >
+         launcher_tune.friction_band_counts))
     {
-        drive += (launcher_dial_angle_pid.err > 0.0f) ?
-                 launcher_tune.single_friction_raw :
-                 -launcher_tune.single_friction_raw;
+        drive += LAUNCHER_DIAL_DIRECTION * launcher_tune.single_friction_raw;
         drive = constrain(drive, -launcher_dial_speed_pid.out_max,
                           launcher_dial_speed_pid.out_max);
     }

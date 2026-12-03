@@ -90,6 +90,7 @@
 #define LAUNCHER_DIAL_STOP_ERROR          500.0f // 到位位置容差，count
 #define LAUNCHER_DIAL_SINGLE_TIMEOUT_MS   500u // 单发动作上限，ms
 #define LAUNCHER_DIAL_SINGLE_FRICTION_RAW 0.0f // 单发静摩擦补偿，raw；0关闭，待实调
+#define LAUNCHER_DIAL_SINGLE_FRICTION_BAND 1500.0f // 补偿生效距离，count；近目标撤除防抖，待实调
 #define LAUNCHER_DIAL_SINGLE_JAM_COUNTS   16384.0f // 单发超时进展下限，count；低于按堵转
 #define LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS 80u // 单发到位转速上限，deg/s；KT静止反馈抖±30~90，待实调
 #define LAUNCHER_DIAL_SINGLE_SETTLE_MS    20u // 单发到位连续确认，ms
