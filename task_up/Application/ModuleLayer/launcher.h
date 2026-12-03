@@ -208,6 +208,10 @@ typedef struct
     float single_decel_dps2; // 单发减速度，deg/s^2，决定刹车距离
     float single_min_speed_dps; // 单发最低接近转速，deg/s，0~2000
     float repeat_speed_dps; // 连发固定转速，0跟热量射频，deg/s
+    float repeat_accel_dps2; // 连发速度目标斜坡，deg/s^2，0不限
+    float repeat_stall_speed_dps; // 连发卡滞转速上限，deg/s，0~2000
+    float repeat_stall_output_raw; // 连发卡滞电流指令下限，raw
+    uint32_t repeat_stall_ms; // 连发卡滞连续确认，ms
     float jam_current_raw; // 堵转电流阈值，raw
     float jam_speed_dps; // 堵转低速阈值，deg/s
     uint32_t jam_confirm_ms; // 路径1确认时长，ms
@@ -226,7 +230,7 @@ typedef struct
     float single_overshoot; // 上一发越过目标量，count
     float single_peak_dps; // 上一发峰值转速，deg/s
     float single_progress; // 上一发结束时正向位移，count
-    uint8_t jam_path; // 最近堵转路径，1电流2无进展3单发超时未到位且不动4单发卡滞
+    uint8_t jam_path; // 最近堵转路径，1电流2无进展3单发超时未到位且不动4单发卡滞5连发卡滞
     uint8_t jam_state; // 堵转时拨盘阶段，0~9
     int16_t jam_speed; // 堵转时反馈转速，deg/s
     int16_t jam_current; // 堵转时反馈电流，raw

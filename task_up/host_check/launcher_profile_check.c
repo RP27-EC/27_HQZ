@@ -1,4 +1,4 @@
-/* 主机检查：拨盘单发转速规划与格位取整（不依赖硬件）
+/* 主机检查：拨盘单发转速规划、格位取整、连发斜坡与停格位（不依赖硬件）
  * 编译运行：gcc -std=c99 -D__USE_MINGW_ANSI_STDIO=1 -Wall -Wextra -I../Application/ModuleLayer launcher_profile_check.c -lm && ./a.exe
  */
 #include <math.h>
@@ -167,8 +167,63 @@ static void check_retry(void)
         }
 }
 
+static void check_ramp(void)
+{
+    CHECK(LauncherProfile_Ramp(0.0f, 5400.0f, 40.0f) == 40.0f, "up");
+    CHECK(LauncherProfile_Ramp(100.0f, -5400.0f, 40.0f) == 60.0f, "down");
+    CHECK(LauncherProfile_Ramp(5390.0f, 5400.0f, 40.0f) == 5400.0f, "reach");
+    CHECK(LauncherProfile_Ramp(0.0f, 5400.0f, 0.0f) == 5400.0f, "step0");
+}
+
+static void check_stop_cell(void)
+{
+    const int64_t cell = 65536, stop = 500;
+    const int dirs[2] = {1, -1};
+    const int64_t grids[2] = {0, -700000};
+    const float cruise = 3000.0f, decel = 40000.0f;
+
+    for (int di = 0; di < 2; ++di)
+        for (int gi = 0; gi < 2; ++gi)
+        {
+            int64_t s = dirs[di], g = grids[gi];
+            /* 静止在格位或容差内：停原格 */
+            CHECK(LauncherProfile_StopCell(g + s * 100, g, dirs[di], cell, 0.0f, cruise, decel, stop) == g,
+                  "rest on grid dir=%d", dirs[di]);
+            CHECK(LauncherProfile_StopCell(g - s * 400, g, dirs[di], cell, 0.0f, cruise, decel, stop) == g,
+                  "rest behind grid dir=%d", dirs[di]);
+            /* 静止在半格中：向前补一格 */
+            CHECK(LauncherProfile_StopCell(g + s * 10000, g, dirs[di], cell, 0.0f, cruise, decel, stop) ==
+                  g + s * cell, "rest mid dir=%d", dirs[di]);
+            /* 3000dps 刹车距离 112.5deg=20480count */
+            CHECK(LauncherProfile_StopCell(g + s * 30000, g, dirs[di], cell, 3000.0f, cruise, decel, stop) ==
+                  g + s * cell, "v3000 30000 dir=%d", dirs[di]);
+            CHECK(LauncherProfile_StopCell(g + s * 50000, g, dirs[di], cell, 3000.0f, cruise, decel, stop) ==
+                  g + s * 2 * cell, "v3000 50000 dir=%d", dirs[di]);
+            /* 超过巡航按巡航算 */
+            CHECK(LauncherProfile_StopCell(g + s * 50000, g, dirs[di], cell, 6000.0f, cruise, decel, stop) ==
+                  g + s * 2 * cell, "v6000 capped dir=%d", dirs[di]);
+
+            /* 性质：结果在格位上，领先量落在 [need-stop, need-stop+cell) */
+            for (int64_t off = -3000; off < 3 * cell; off += 997)
+                for (float v = 0.0f; v <= 6000.0f; v += 750.0f)
+                {
+                    float vc = (v > cruise) ? cruise : v;
+                    int64_t need = (int64_t)(vc * vc / (2.0f * decel) * (65536.0f / 360.0f));
+                    int64_t a = g + s * off;
+                    int64_t t = LauncherProfile_StopCell(a, g, dirs[di], cell, v, cruise, decel, stop);
+                    int64_t ahead = s * (t - a);
+                    CHECK(((t - g) % cell) == 0, "grid off=%lld", (long long)off);
+                    CHECK(ahead >= need - stop && ahead < need - stop + cell,
+                          "ahead=%lld need=%lld off=%lld v=%f", (long long)ahead, (long long)need,
+                          (long long)off, v);
+                }
+        }
+}
+
 int main(void)
 {
+    check_ramp();
+    check_stop_cell();
     check_retry();
     check_speed();
     check_next_cell();

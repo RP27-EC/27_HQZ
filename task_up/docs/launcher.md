@@ -24,7 +24,7 @@
 | `SLEEP` | 卸力；有效保持许可恢复后接管当前位置 |
 | `READY` | 独立待发 PID 保持累计目标 |
 | `SINGLE` | 原目标增加 65536 count，释放触发仍完成本发 |
-| `REPEAT` | 原连发速度环；释放或许可/热量失效后制动 |
+| `REPEAT` | 连发速度环（PI，目标带斜坡）；松手按单发规划停到刹得住的下一格（热量停发/排堵中/离线时原地制动） |
 | `STOPPING` | 零速制动；速度不超过 20°/s 或达到 120 ms 后锁定当前位置 |
 | `REVERSE/RELOAD` | 连发堵转的反退/前向恢复，最多3轮 |
 | `FAULT` | 故障卸力，禁止保持与供弹 |
@@ -65,6 +65,10 @@
 | `LAUNCHER_DIAL_START_TIMEOUT_MS / SINGLE_TIMEOUT_MS` | 50 / 500 | 启动等待 / 单发时限 ms |
 | `LAUNCHER_DIAL_REPEAT_SPEED_DPS` | 6000 | 连发机械速度上限 deg/s，另受热量限制 |
 | `LAUNCHER_DIAL_SPEED_OUT_MAX / REPEAT_OUT_MAX` | 1500 / 1500 | 单发/连发电流原始量限幅 |
+| `LAUNCHER_DIAL_REPEAT_KP / KI / INTEGRAL_MAX` | 0.1 / 0.001 / 600000 | 连发速度环，取单发实调值，待连发实调；0.35 单发空拨盘自激 |
+| `LAUNCHER_DIAL_REPEAT_ACCEL_DPS2` | 40000 | 连发速度目标斜坡 deg/s²，在线 repeat_accel_dps2，0 不限 |
+| `LAUNCHER_DIAL_REPEAT_STALL_SPEED_DPS / OUTPUT_RAW / MS` | 200 / 800 / 150 | 连发卡滞：转速≤、电流指令≥，连续 ms，jam_path=5，待实调 |
+| `LAUNCHER_DIAL_REPEAT_STOP_TIMEOUT_MS` | 400 | 松手停格位上限 ms，超时原地保持 |
 | `LAUNCHER_DIAL_CURRENT_LIMIT` | 2000 | 总电流原始量限幅，不是 A |
 | `LAUNCHER_DIAL_BRAKE_KP / BRAKE_TIMEOUT_MS` | 0.1 / 120 | 制动增益 / ms |
 | `LAUNCHER_DIAL_JAM_ENABLE` | 1 | 仅连发堵转退让启用 |
@@ -175,7 +179,7 @@ HAL 成功仅表示 CAN 驱动接纳发送，不能证明电机执行。目标�
 
 - 键鼠左键新按下自动开轮，最多保存一个 `wait_single`，最长2000 ms；达速且原有热量/弹速许可有效后执行。短按松开仍保留本次单发；长按转连发不会额外排入单发。G关轮、断联、过洞、保护或超时取消请求。
 - `pending_single`仍是已完成许可与预算预占后的50 ms执行窗口，与达速等待独立。
-- 堵转检测 `LAUNCHER_PROTECT_ENABLE=1`，连发退让 `LAUNCHER_DIAL_JAM_ENABLE=1`。拨盘100 ms启动宽限，低速≤10°/s且电流≥1500 raw持续200 ms，或有效输出≥1500 raw、低速且300 ms位移<100 count确认堵转；单发另有卡滞判据（转速≤100°/s 且电流指令≥800 raw 持续150 ms，jam_path=4）及超时判据（500 ms 未到位且转速≤100°/s，jam_path=3）；单发第一次反退 single_reverse_counts（默认半格32768，可在线调4096~49152）后等待新触发，第二次确认堵转卸力；连发前两次反退一格后继续正转，第三次确认堵转卸力。
+- 堵转检测 `LAUNCHER_PROTECT_ENABLE=1`，连发退让 `LAUNCHER_DIAL_JAM_ENABLE=1`。拨盘100 ms启动宽限，低速≤10°/s且电流≥1500 raw持续200 ms，或有效输出≥1500 raw、低速且300 ms位移<100 count确认堵转；单发另有卡滞判据（转速≤100°/s 且电流指令≥800 raw 持续150 ms，jam_path=4）及超时判据（500 ms 未到位且转速≤100°/s，jam_path=3）；单发第一次反退 single_reverse_counts（默认半格32768，可在线调4096~49152）后等待新触发，第二次确认堵转卸力；连发另有卡滞判据（转速≤200°/s 且电流指令≥800 raw 持续150 ms，jam_path=5，门限低于输出限幅留推弹余量），与上述两条共用退让计数；连发前两次反退一格后继续正转，第三次确认堵转卸力。
 - 待发保持≥600 raw持续1000 ms停机；左右摩擦轮分别在启动1000 ms后检测≤100 rpm且电流≥3000 raw持续200 ms，任一轮触发即停两轮和供弹。
 - 单发第一次堵转从实际位置反退 single_reverse_counts（默认32768 count，半格），到位或200 ms后制动并保持当前位置；下一发沿用堵转前的原目标格位（反退超过半格时就近归格会落回上一格，故不重新取整）；不自动补射，成功完成一发才清零失败次数。500 ms单发超时时未到位且转速≤100°/s 按堵转处理，仍在转动才只制动保持。独立拨盘锁、保持过载和摩擦轮故障恢复均保留1000 ms冷却及电流/驱动检查；新鼠标请求可保留等待恢复，但仍受2000 ms请求上限约束。拨盘1500 raw与单发、连发PID输出上限相同，反馈电流未达门槛且无进展条件未满足时不会计堵转；摩擦轮3000 raw门槛不变，实际触发及温升由人工核对。
 - 独立以50 ms读取KT状态；新鲜运动反馈→零电流→RUN→新反馈确认→当前位置接管。HAL成功仅为发送入队；反馈失效会取消旧请求；新点击可跨RUN恢复等待，位置目标在新反馈后重新对齐。

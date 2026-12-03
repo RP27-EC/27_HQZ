@@ -79,6 +79,8 @@ static uint8_t launcher_dial_stall_active; // 单发卡滞计时中，0/1
 static uint32_t launcher_dial_stall_tick; // 单发卡滞计时起点，ms
 static int64_t launcher_dial_retry_target; // 单发反退前的原目标，count
 static uint8_t launcher_dial_retry_valid; // 下一单发沿用原目标，0/1
+static float launcher_dial_repeat_ref; // 连发斜坡后的速度目标，deg/s（带方向）
+static uint8_t launcher_dial_stop_cell; // 松手后按规划停到格位，0/1
 
 typedef struct
 {
@@ -835,6 +837,10 @@ static void Launcher_TuneDefault(void)
     launcher_tune.single_decel_dps2 = LAUNCHER_DIAL_SINGLE_DECEL_DPS2;
     launcher_tune.single_min_speed_dps = LAUNCHER_DIAL_SINGLE_MIN_SPEED_DPS;
     launcher_tune.repeat_speed_dps = 0.0f;
+    launcher_tune.repeat_accel_dps2 = LAUNCHER_DIAL_REPEAT_ACCEL_DPS2;
+    launcher_tune.repeat_stall_speed_dps = LAUNCHER_DIAL_REPEAT_STALL_SPEED_DPS;
+    launcher_tune.repeat_stall_output_raw = LAUNCHER_DIAL_REPEAT_STALL_OUTPUT_RAW;
+    launcher_tune.repeat_stall_ms = LAUNCHER_DIAL_REPEAT_STALL_MS;
     launcher_tune.jam_current_raw = (float)LAUNCHER_DIAL_JAM_CURRENT_RAW;
     launcher_tune.jam_speed_dps = (float)LAUNCHER_DIAL_JAM_SPEED_DPS;
     launcher_tune.jam_confirm_ms = LAUNCHER_PROTECT_CONFIRM_MS;
@@ -884,6 +890,14 @@ static void Launcher_TuneClamp(void)
     launcher_tune.repeat_speed_dps =
         Launcher_TuneClampF(launcher_tune.repeat_speed_dps, 0.0f,
                             (float)LAUNCHER_DIAL_REPEAT_SPEED_DPS);
+    launcher_tune.repeat_accel_dps2 =
+        Launcher_TuneClampF(launcher_tune.repeat_accel_dps2, 0.0f, 500000.0f);
+    launcher_tune.repeat_stall_speed_dps =
+        Launcher_TuneClampF(launcher_tune.repeat_stall_speed_dps, 0.0f, 2000.0f);
+    launcher_tune.repeat_stall_output_raw =
+        Launcher_TuneClampF(launcher_tune.repeat_stall_output_raw, 100.0f, 2000.0f);
+    launcher_tune.repeat_stall_ms =
+        Launcher_TuneClampU(launcher_tune.repeat_stall_ms, 20u, 1000u);
     launcher_tune.jam_current_raw =
         Launcher_TuneClampF(launcher_tune.jam_current_raw, 100.0f, 2000.0f);
     launcher_tune.jam_speed_dps =
@@ -1047,6 +1061,10 @@ static void Launcher_DialSpeedControl(void)
     {
         launcher_dial_repeat_pid.target = LAUNCHER_DIAL_DIRECTION * launcher_tune.repeat_speed_dps;
     }
+    /* 斜坡：起步不让速度误差阶跃到满输出；step 0 不限 */
+    launcher_dial_repeat_ref = LauncherProfile_Ramp(launcher_dial_repeat_ref,
+        launcher_dial_repeat_pid.target, launcher_tune.repeat_accel_dps2 * 0.001f);
+    launcher_dial_repeat_pid.target = launcher_dial_repeat_ref;
     launcher_dial.speed_target_dps = launcher_dial_repeat_pid.target;
     launcher_dial_repeat_pid.measure =
         LAUNCHER_DIAL_SPEED_SIGN *
@@ -1142,7 +1160,32 @@ static void Launcher_DialEnterBrake(uint32_t now)
     launcher_dial.state_tick = now;
     launcher_dial.settling = 0u;
     launcher.jam_tick = 0u;
+    launcher_dial_stop_cell = 0u;
     Launcher_DialClearPid();
+}
+
+/* 连发松手：按单发规划减速停到刹得住的下一格，避免停在半格把弹压在摩擦轮口。
+   转速高时可能多推出1发；热量停发、排堵中或离线时照旧原地制动 */
+static void Launcher_DialEnterRepeatStop(uint32_t now)
+{
+    float speed = fabsf((float)dail_motor.KT_motor_info.rx_info.speed);
+    Launcher_DialEnterBrake(now);
+    if ((Launcher_DialOnline() == 0u) || (launcher_dial.jam_phase != LAUNCHER_JAM_IDLE) ||
+        (launcher_heat.ready == 0u) || (launcher_heat.blocked != 0u) ||
+        (launcher_heat.target_rate <= 0.0f)) return;
+    launcher_dial_target = LauncherProfile_StopCell((int64_t)Launcher_DialAngle(),
+        launcher_dial_grid, (LAUNCHER_DIAL_DIRECTION < 0.0f) ? -1 : 1,
+        (int64_t)LAUNCHER_DIAL_ONE_SHOT_ANGLE, speed, launcher_tune.single_speed_dps,
+        launcher_tune.single_decel_dps2, (int64_t)LAUNCHER_DIAL_STOP_ERROR);
+    launcher_dial_stop_cell = 1u;
+}
+
+/* 进入连发：斜坡从当前实测转速起步，卡滞重新计时 */
+static void Launcher_DialRepeatBegin(void)
+{
+    launcher_dial_repeat_ref = LAUNCHER_DIAL_SPEED_SIGN *
+        (float)dail_motor.KT_motor_info.rx_info.speed;
+    launcher_dial_stall_active = 0u;
 }
 
 /* 死区内保留速度阻尼 */
@@ -1931,6 +1974,7 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             Launcher_SpeedClearSamples();
             Launcher_HeatStartRepeat();
             Launcher_DialClearPid();
+            Launcher_DialRepeatBegin();
         }
 #endif
         break;
@@ -1956,6 +2000,7 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             Launcher_SpeedClearSamples();
             Launcher_HeatStartRepeat();
             Launcher_DialClearPid();
+            Launcher_DialRepeatBegin();
             break;
         }
 #endif
@@ -2034,10 +2079,23 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             {
                 launcher_dial.reject_reason = LAUNCHER_DIAL_REJECT_HEAT;
             }
-            Launcher_DialEnterBrake(now);
+            Launcher_DialEnterRepeatStop(now);
             break;
         }
         Launcher_DialJamVerify(now);
+        /* 卡滞判堵：远低于目标转速且电流指令持续偏高；用指令不用反馈电流，
+           门限低于输出限幅，留出推弹力矩余量。路径1/2保留兜底 */
+        if (LauncherProfile_Stalled(&launcher_dial_stall_active, &launcher_dial_stall_tick, now,
+                                    speed, fabsf((float)launcher_dial.output_current_raw),
+                                    launcher_tune.repeat_stall_speed_dps,
+                                    launcher_tune.repeat_stall_output_raw,
+                                    launcher_tune.repeat_stall_ms) != 0u)
+        {
+            launcher_dial_stall_active = 0u;
+            Launcher_TuneJamRecord(5u, &dail_motor.KT_motor_info.rx_info, now);
+            if (LAUNCHER_DIAL_JAM_ENABLE != 0u) Launcher_DialJamRetry(now);
+            else Launcher_ProtectStop(1u, now);
+        }
         break;
 
     case LAUNCHER_REVERSE:
@@ -2057,10 +2115,25 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             launcher_safety.dial_moving = 0u;
             Launcher_HeatStartRepeat();
             Launcher_DialClearPid();
+            Launcher_DialRepeatBegin();
         }
         break;
 
     case LAUNCHER_STOPPING:
+        if (launcher_dial_stop_cell != 0u)
+        {
+            /* 到格位交保持环；超时（多为卡住）原地保持，不再往前顶 */
+            if ((Launcher_DialAtTarget(launcher_dial_target) != 0u) &&
+                (speed <= launcher_tune.settle_speed_dps))
+            {
+                Launcher_DialEnterHold(now, 0u);
+            }
+            else if ((now - launcher_dial.state_tick) >= LAUNCHER_DIAL_REPEAT_STOP_TIMEOUT_MS)
+            {
+                Launcher_DialEnterHold(now, 1u);
+            }
+            break;
+        }
         if ((speed <= (float)LAUNCHER_DIAL_BRAKE_STOP_SPEED_DPS) ||
             ((now - launcher_dial.state_tick) >= LAUNCHER_DIAL_BRAKE_TIMEOUT_MS))
         {
@@ -2083,7 +2156,8 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
         Launcher_DialSpeedControl();
         break;
     case LAUNCHER_STOPPING:
-        Launcher_DialBrakeControl();
+        if (launcher_dial_stop_cell != 0u) Launcher_DialProfileControl(launcher_dial_target);
+        else Launcher_DialBrakeControl();
         break;
     default:
         Launcher_DialProfileControl(launcher_dial_target);
@@ -2627,7 +2701,8 @@ void Launcher_Work(void)
     {
         launcher_dial.pending_single = 0u;
         launcher_speed_runtime.reserved = 0u;
-        Launcher_DialEnterBrake(now);
+        if (launcher_dial.state == LAUNCHER_REPEAT) Launcher_DialEnterRepeatStop(now);
+        else Launcher_DialEnterBrake(now);
     }
     Launcher_DialUpdate(now, single_rising, continuous);
     // NOTE: 使用供弹本拍最终阶段

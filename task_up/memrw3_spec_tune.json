@@ -39,7 +39,7 @@
         },
         {
           "name": "launcher_tune.jam_path",
-          "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展 3单发超时未到位且不动 4单发卡滞（低速+电流指令高持续）"
+          "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展 3单发超时未到位且不动 4单发卡滞（低速+电流指令高持续）5连发卡滞"
         },
         {
           "name": "launcher_tune.jam_state",
@@ -114,6 +114,22 @@
         {
           "name": "launcher_tune.repeat_speed_dps",
           "comment": "连发固定转速 deg/s，0~6000；0=按热量射频×360，调连发速度环时写固定值"
+        },
+        {
+          "name": "launcher_tune.repeat_accel_dps2",
+          "comment": "连发速度目标斜坡 deg/s²，0~500000，默认40000；0不限，起步电流冲击大就减"
+        },
+        {
+          "name": "launcher_tune.repeat_stall_speed_dps",
+          "comment": "连发卡滞转速上限 deg/s，0~2000，默认200"
+        },
+        {
+          "name": "launcher_tune.repeat_stall_output_raw",
+          "comment": "连发卡滞电流指令下限 raw，100~2000，默认800；须低于 kp×v+iout上限"
+        },
+        {
+          "name": "launcher_tune.repeat_stall_ms",
+          "comment": "连发卡滞连续确认 ms，20~1000，默认150；判定后反退一格重推，第3次卸力锁"
         },
         {
           "name": "launcher_tune.jam_current_raw",
@@ -201,23 +217,23 @@
     },
     {
       "label": "04 连发速度环 PID（写）",
-      "comment": "目标=repeat_speed_dps 或 射频×360；iout上限 = ki × integral_max",
+      "comment": "目标=repeat_speed_dps 或 射频×360，再经斜坡；iout上限 = ki × integral_max",
       "items": [
         {
           "name": "launcher_dial_repeat_pid.kp",
-          "comment": "连发速度环 kp，raw/(deg/s)，默认0.35"
+          "comment": "连发速度环 kp，raw/(deg/s)，默认0.1（取单发实调值，待连发实调）"
         },
         {
           "name": "launcher_dial_repeat_pid.ki",
-          "comment": "连发速度环 ki，默认0"
+          "comment": "连发速度环 ki，每1ms累加误差，默认0.001"
         },
         {
           "name": "launcher_dial_repeat_pid.integral_max",
-          "comment": "连发误差累加上限，默认500；iout上限=ki×此值"
+          "comment": "连发误差累加上限，默认600000；iout上限=ki×此值=600"
         },
         {
           "name": "launcher_dial_repeat_pid.out_max",
-          "comment": "连发输出限幅 raw，默认1500（等于堵转阈值，力矩无余量）"
+          "comment": "连发输出限幅 raw，默认1500；卡滞门限800低于它，留推弹余量"
         },
         {
           "name": "launcher_dial_repeat_pid.pout",

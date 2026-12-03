@@ -1,7 +1,7 @@
 #ifndef __LAUNCHER_PROFILE_H
 #define __LAUNCHER_PROFILE_H
 
-/* 拨盘单发运动规划：纯计算，不访问硬件，可在主机上单独检查（host_check/） */
+/* 拨盘单发/连发运动规划：纯计算，不访问硬件，可在主机上单独检查（host_check/） */
 
 #include <math.h>
 #include <stdint.h>
@@ -59,6 +59,38 @@ LAUNCHER_PROFILE_INLINE int64_t LauncherProfile_RetryTarget(int64_t angle, int64
 
     if ((ahead > stop) && (ahead <= 2 * cell)) return retry;
     return next;
+}
+
+/* 速度目标斜坡：每周期向 target 最多走 step；step 非正时直接到 target */
+LAUNCHER_PROFILE_INLINE float LauncherProfile_Ramp(float ref, float target, float step)
+{
+    if (!(step > 0.0f)) return target;
+    if (target > ref + step) return ref + step;
+    if (target < ref - step) return ref - step;
+    return target;
+}
+
+/* 连发松手停格位：刹车距离 need = v^2/(2*decel)，v 超过巡航按巡航算
+ * （超出部分由速度环满输出制动）；取供弹方向上第一个领先当前角不少于 need-stop 的格位。
+ * 静止在格位容差内时停在该格，不多走一格 */
+LAUNCHER_PROFILE_INLINE int64_t LauncherProfile_StopCell(int64_t angle, int64_t grid, int dir,
+                                                         int64_t cell, float speed_abs,
+                                                         float cruise_dps, float decel_dps2,
+                                                         int64_t stop)
+{
+    int64_t sign = (dir < 0) ? -1 : 1; /* 供弹方向 */
+    float v = fabsf(speed_abs);        /* 计算用转速，deg/s */
+    int64_t need;                      /* 刹车距离，count */
+    int64_t pos;                       /* 最近可停位置相对网格，count */
+    int64_t index;                     /* 格位序号 */
+
+    if ((cruise_dps > 0.0f) && (v > cruise_dps)) v = cruise_dps;
+    need = (decel_dps2 > 0.0f) ?
+           (int64_t)(v * v / (2.0f * decel_dps2) * (65536.0f / 360.0f)) : cell;
+    pos = sign * (angle - grid) + need - stop;
+    index = pos / cell;                        /* 向零取整 */
+    if ((pos > 0) && ((pos % cell) != 0)) index++; /* 改为向上取整 */
+    return grid + sign * index * cell;
 }
 
 /* 单发卡滞判定：转速不高于 speed_max 且电流指令不低于 output_min，
