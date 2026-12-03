@@ -90,7 +90,7 @@
 #define LAUNCHER_DIAL_SINGLE_STALL_SPEED_DPS  100.0f // 单发卡滞转速上限，deg/s；超时时低于此值也按堵转
 #define LAUNCHER_DIAL_SINGLE_STALL_OUTPUT_RAW 800.0f // 单发卡滞电流指令下限，raw；须低于kp*v+iout上限(约900)
 #define LAUNCHER_DIAL_SINGLE_STALL_MS     150u // 单发卡滞连续确认，ms；实测卡住约100ms输出升到800
-#define LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS 500u // 单发到位转速上限，deg/s；实调，进容差即交保持环，免收尾来回找
+#define LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS 3000u // 单发到位转速上限，deg/s；实调，进容差即交保持环；500时带弹挣脱后在目标附近持续振荡超时
 #define LAUNCHER_DIAL_SINGLE_SETTLE_MS    0u // 单发到位连续确认，ms；实调
 #define LAUNCHER_DIAL_REVERSE_TIMEOUT_MS  200u // 反向退让上限，ms
 

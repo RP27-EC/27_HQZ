@@ -1133,7 +1133,7 @@
                   },
                   {
                     "label": "settle_speed_dps",
-                    "comment": "单发到位转速上限 deg/s，5~3000，默认500（实调）；进容差且低于此值即交保持环，带弹收尾来回晃可加大",
+                    "comment": "单发到位转速上限 deg/s，5~3000，默认3000（实调）；进容差即交保持环，500时带弹收尾会持续振荡超时",
                     "source_name": "launcher_tune.settle_speed_dps",
                     "source_address": 536878516,
                     "expanded": true,
