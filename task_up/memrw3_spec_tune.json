@@ -8,10 +8,11 @@
         {"name": "launcher_tune.single_ms", "comment": "上一发从起步到到位耗时 ms（超时上限500）"},
         {"name": "launcher_tune.single_overshoot", "comment": "上一发越过目标量 count（一格65536，到位容差500）"},
         {"name": "launcher_tune.single_peak_dps", "comment": "上一发峰值转速 deg/s"},
+        {"name": "launcher_tune.single_progress", "comment": "上一发结束时正向位移 count（一格65536；超时时看走了多少）"},
         {"name": "launcher_dial.completed_count", "comment": "单发到位次数"},
         {"name": "launcher_dial.timeout_count", "comment": "单发超时次数（500ms没到位）"},
         {"name": "launcher_tune.jam_events", "comment": "堵转判定累计次数"},
-        {"name": "launcher_tune.jam_path", "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展"},
+        {"name": "launcher_tune.jam_path", "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展 3单发超时且位移不足"},
         {"name": "launcher_tune.jam_state", "comment": "判堵转时拨盘阶段：4单发 5连发"},
         {"name": "launcher_tune.jam_speed", "comment": "判堵转时反馈转速 deg/s"},
         {"name": "launcher_tune.jam_current", "comment": "判堵转时反馈电流 raw"},
@@ -35,6 +36,8 @@
         {"name": "launcher_tune.progress_ms", "comment": "堵转路径2观察窗 ms，50~2000，默认300"},
         {"name": "launcher_tune.progress_counts", "comment": "堵转路径2最小正向位移 count，默认100"},
         {"name": "launcher_tune.progress_output_raw", "comment": "堵转路径2满输出门限 raw，100~2000，默认1500"},
+        {"name": "launcher_tune.single_friction_raw", "comment": "单发静摩擦补偿 raw，0~800，默认0；未进到位容差时按误差方向叠加，进容差撤除"},
+        {"name": "launcher_tune.single_jam_counts", "comment": "单发超时判堵位移下限 count，默认16384（1/4格）；超时且位移低于此值→反退1/4格"},
         {"name": "launcher_tune.par_clamped", "comment": "参数越界被截断次数；写后增加说明写的值超范围"}
       ]
     },

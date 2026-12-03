@@ -16,301 +16,301 @@
   "variables": [
     {
       "name": "launcher.state",
-      "address": 536877976,
+      "address": 536878000,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.state",
-      "address": 536878112,
+      "address": 536878136,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher.feed_block_reason",
-      "address": 536878032,
+      "address": 536878056,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.reject_reason",
-      "address": 536878113,
+      "address": 536878137,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.accepted_count",
-      "address": 536878152,
+      "address": 536878176,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "launcher_dial.rejected_count",
-      "address": 536878156,
+      "address": 536878180,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "launcher_dial.completed_count",
-      "address": 536878160,
+      "address": 536878184,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "launcher_dial.timeout_count",
-      "address": 536878164,
+      "address": 536878188,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "launcher_shoot.launch_state",
-      "address": 536878336,
+      "address": 536878360,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_shoot.shoot_level",
-      "address": 536878338,
+      "address": 536878362,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_shoot.shoot_mode",
-      "address": 536878337,
+      "address": 536878361,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_shoot.ctrl_source",
-      "address": 536878342,
+      "address": 536878366,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_shoot.feed_permit",
-      "address": 536878340,
+      "address": 536878364,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_shoot.is_hole",
-      "address": 536878339,
+      "address": 536878363,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_shoot.s2_mid",
-      "address": 536878341,
+      "address": 536878365,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.trigger_ready",
-      "address": 536878145,
+      "address": 536878169,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.pending_single",
-      "address": 536878144,
+      "address": 536878168,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher.fric_ready",
-      "address": 536878017,
+      "address": 536878041,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher.fric_target_rpm",
-      "address": 536877992,
+      "address": 536878016,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher.fric_l_speed_rpm",
-      "address": 536877996,
+      "address": 536878020,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher.fric_r_speed_rpm",
-      "address": 536878000,
+      "address": 536878024,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher.dial_online",
-      "address": 536878018,
+      "address": 536878042,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher.fault",
-      "address": 536878020,
+      "address": 536878044,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.hold_allowed",
-      "address": 536878142,
+      "address": 536878166,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.feed_allowed",
-      "address": 536878143,
+      "address": 536878167,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_speed.source_ready",
-      "address": 536878254,
+      "address": 536878278,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_speed.feed_ready",
-      "address": 536878255,
+      "address": 536878279,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_speed.block_reason",
-      "address": 536878259,
+      "address": 536878283,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_heat.source",
-      "address": 536878060,
+      "address": 536878084,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_heat.ready",
-      "address": 536878061,
+      "address": 536878085,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_heat.heat",
-      "address": 536878036,
+      "address": 536878060,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_heat.heat_limit",
-      "address": 536878044,
+      "address": 536878068,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_heat.remaining",
-      "address": 536878052,
+      "address": 536878076,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_heat.blocked",
-      "address": 536878062,
+      "address": 536878086,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_heat.target_rate",
-      "address": 536878056,
+      "address": 536878080,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher.dial_angle",
-      "address": 536878004,
+      "address": 536878028,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "launcher.dial_target_angle",
-      "address": 536878008,
+      "address": 536878032,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "launcher_dial.speed_target_dps",
-      "address": 536878136,
+      "address": 536878160,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "dail_motor.KT_motor_info.rx_info.speed",
-      "address": 536872020,
+      "address": 536872044,
       "ext_type": "I16",
       "size": 2
     },
     {
       "name": "launcher_dial.output_current_raw",
-      "address": 536878140,
+      "address": 536878164,
       "ext_type": "I16",
       "size": 2
     },
     {
       "name": "dail_motor.KT_motor_info.rx_info.current",
-      "address": 536872018,
+      "address": 536872042,
       "ext_type": "I16",
       "size": 2
     },
     {
       "name": "launcher_protection.active",
-      "address": 536878397,
+      "address": 536878421,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_protection.reason",
-      "address": 536878396,
+      "address": 536878420,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_protection.count",
-      "address": 536878400,
+      "address": 536878424,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "launcher_dial.jam_locked",
-      "address": 536878193,
+      "address": 536878217,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_dial.jam_phase",
-      "address": 536878194,
+      "address": 536878218,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_click.single_failures",
-      "address": 536878391,
+      "address": 536878415,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "launcher_safety.jam_ms",
-      "address": 536878508,
+      "address": 536878544,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "dail_motor.KT_motor_info.rx_info.errorState",
-      "address": 536872016,
+      "address": 536872040,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "dail_motor.KT_motor_info.rx_info.temperature",
-      "address": 536872012,
+      "address": 536872036,
       "ext_type": "I8",
       "size": 1
     }
@@ -322,7 +322,7 @@
         "legends": [
           {
             "variable_name": "launcher.state",
-            "variable_address": 536877976,
+            "variable_address": 536878000,
             "variable_type": "U8",
             "variable_size": 1,
             "curve_name": "整机阶段",
@@ -339,7 +339,7 @@
           },
           {
             "variable_name": "launcher_dial.state",
-            "variable_address": 536878112,
+            "variable_address": 536878136,
             "variable_type": "U8",
             "variable_size": 1,
             "curve_name": "拨盘阶段",
@@ -356,7 +356,7 @@
           },
           {
             "variable_name": "launcher_shoot.shoot_level",
-            "variable_address": 536878338,
+            "variable_address": 536878362,
             "variable_type": "U8",
             "variable_size": 1,
             "curve_name": "触发电平",
@@ -373,7 +373,7 @@
           },
           {
             "variable_name": "launcher.fric_ready",
-            "variable_address": 536878017,
+            "variable_address": 536878041,
             "variable_type": "U8",
             "variable_size": 1,
             "curve_name": "摩擦轮达速",
@@ -390,7 +390,7 @@
           },
           {
             "variable_name": "launcher_heat.heat",
-            "variable_address": 536878036,
+            "variable_address": 536878060,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "估算热量",
@@ -407,7 +407,7 @@
           },
           {
             "variable_name": "launcher.dial_angle",
-            "variable_address": 536878004,
+            "variable_address": 536878028,
             "variable_type": "I32",
             "variable_size": 4,
             "curve_name": "拨盘角度",
@@ -424,7 +424,7 @@
           },
           {
             "variable_name": "launcher.dial_target_angle",
-            "variable_address": 536878008,
+            "variable_address": 536878032,
             "variable_type": "I32",
             "variable_size": 4,
             "curve_name": "拨盘目标",
@@ -441,7 +441,7 @@
           },
           {
             "variable_name": "launcher_dial.speed_target_dps",
-            "variable_address": 536878136,
+            "variable_address": 536878160,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "拨盘速度目标",
@@ -458,7 +458,7 @@
           },
           {
             "variable_name": "dail_motor.KT_motor_info.rx_info.speed",
-            "variable_address": 536872020,
+            "variable_address": 536872044,
             "variable_type": "I16",
             "variable_size": 2,
             "curve_name": "拨盘反馈速度",
@@ -475,7 +475,7 @@
           },
           {
             "variable_name": "launcher_dial.output_current_raw",
-            "variable_address": 536878140,
+            "variable_address": 536878164,
             "variable_type": "I16",
             "variable_size": 2,
             "curve_name": "拨盘电流指令",
@@ -492,7 +492,7 @@
           },
           {
             "variable_name": "dail_motor.KT_motor_info.rx_info.current",
-            "variable_address": 536872018,
+            "variable_address": 536872042,
             "variable_type": "I16",
             "variable_size": 2,
             "curve_name": "拨盘反馈电流",
@@ -530,7 +530,7 @@
                 "label": "launcher",
                 "comment": "",
                 "source_name": "launcher",
-                "source_address": 536877976,
+                "source_address": 536878000,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -538,11 +538,11 @@
                     "label": "state",
                     "comment": "整机阶段：0休眠 1升速 2初始定位 3待发 4单发 5连发 6反退 7保留 8制动保持 9故障",
                     "source_name": "launcher.state",
-                    "source_address": 536877976,
+                    "source_address": 536878000,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.state",
-                      "variable_address": 536877976,
+                      "variable_address": 536878000,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -554,11 +554,11 @@
                     "label": "feed_block_reason",
                     "comment": "供弹拦截：0无 1未开摩擦轮 2过洞互锁/退出延时 3整车或板间失效 4全局保护锁存 5拨盘堵转锁",
                     "source_name": "launcher.feed_block_reason",
-                    "source_address": 536878032,
+                    "source_address": 536878056,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.feed_block_reason",
-                      "variable_address": 536878032,
+                      "variable_address": 536878056,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -572,7 +572,7 @@
                 "label": "launcher_dial",
                 "comment": "",
                 "source_name": "launcher_dial",
-                "source_address": 536878112,
+                "source_address": 536878136,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -580,11 +580,11 @@
                     "label": "state",
                     "comment": "拨盘阶段：取值同整机阶段，3待发 4单发 5连发 8制动",
                     "source_name": "launcher_dial.state",
-                    "source_address": 536878112,
+                    "source_address": 536878136,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.state",
-                      "variable_address": 536878112,
+                      "variable_address": 536878136,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -596,11 +596,11 @@
                     "label": "reject_reason",
                     "comment": "最近拒绝原因：0无 1热量不足 2动作未结束 3离线 4失能/互锁/未松开触发 5启动超时 6单发未完成 7摩擦轮未达速 8弹速门 9堵转保护 10开轮等待超时",
                     "source_name": "launcher_dial.reject_reason",
-                    "source_address": 536878113,
+                    "source_address": 536878137,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.reject_reason",
-                      "variable_address": 536878113,
+                      "variable_address": 536878137,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -612,11 +612,11 @@
                     "label": "accepted_count",
                     "comment": "已受理单发次数；射击后应+1",
                     "source_name": "launcher_dial.accepted_count",
-                    "source_address": 536878152,
+                    "source_address": 536878176,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.accepted_count",
-                      "variable_address": 536878152,
+                      "variable_address": 536878176,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -628,11 +628,11 @@
                     "label": "rejected_count",
                     "comment": "被拒绝单发次数；射击后+1说明被门控挡住",
                     "source_name": "launcher_dial.rejected_count",
-                    "source_address": 536878156,
+                    "source_address": 536878180,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.rejected_count",
-                      "variable_address": 536878156,
+                      "variable_address": 536878180,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -644,11 +644,11 @@
                     "label": "completed_count",
                     "comment": "单发到位完成次数",
                     "source_name": "launcher_dial.completed_count",
-                    "source_address": 536878160,
+                    "source_address": 536878184,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.completed_count",
-                      "variable_address": 536878160,
+                      "variable_address": 536878184,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -660,11 +660,11 @@
                     "label": "timeout_count",
                     "comment": "单发未在时限内到位次数（卡弹/阻力大）",
                     "source_name": "launcher_dial.timeout_count",
-                    "source_address": 536878164,
+                    "source_address": 536878188,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.timeout_count",
-                      "variable_address": 536878164,
+                      "variable_address": 536878188,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -688,7 +688,7 @@
                 "label": "launcher_shoot",
                 "comment": "",
                 "source_name": "launcher_shoot",
-                "source_address": 536878336,
+                "source_address": 536878360,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -696,11 +696,11 @@
                     "label": "launch_state",
                     "comment": "摩擦轮开关请求：1开 0关",
                     "source_name": "launcher_shoot.launch_state",
-                    "source_address": 536878336,
+                    "source_address": 536878360,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_shoot.launch_state",
-                      "variable_address": 536878336,
+                      "variable_address": 536878360,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -712,11 +712,11 @@
                     "label": "shoot_level",
                     "comment": "触发电平：射击时应变1（遥控S2上拨/鼠标左键按下）",
                     "source_name": "launcher_shoot.shoot_level",
-                    "source_address": 536878338,
+                    "source_address": 536878362,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_shoot.shoot_level",
-                      "variable_address": 536878338,
+                      "variable_address": 536878362,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -728,11 +728,11 @@
                     "label": "shoot_mode",
                     "comment": "模式：0单发 1连发",
                     "source_name": "launcher_shoot.shoot_mode",
-                    "source_address": 536878337,
+                    "source_address": 536878361,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_shoot.shoot_mode",
-                      "variable_address": 536878337,
+                      "variable_address": 536878361,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -744,11 +744,11 @@
                     "label": "ctrl_source",
                     "comment": "来源：0遥控 1键鼠",
                     "source_name": "launcher_shoot.ctrl_source",
-                    "source_address": 536878342,
+                    "source_address": 536878366,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_shoot.ctrl_source",
-                      "variable_address": 536878342,
+                      "variable_address": 536878366,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -760,11 +760,11 @@
                     "label": "feed_permit",
                     "comment": "下板供弹许可：1允许（非过洞）",
                     "source_name": "launcher_shoot.feed_permit",
-                    "source_address": 536878340,
+                    "source_address": 536878364,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_shoot.feed_permit",
-                      "variable_address": 536878340,
+                      "variable_address": 536878364,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -776,11 +776,11 @@
                     "label": "is_hole",
                     "comment": "过洞请求：1时禁止供弹",
                     "source_name": "launcher_shoot.is_hole",
-                    "source_address": 536878339,
+                    "source_address": 536878363,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_shoot.is_hole",
-                      "variable_address": 536878339,
+                      "variable_address": 536878363,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -792,11 +792,11 @@
                     "label": "s2_mid",
                     "comment": "S2消抖后在中位：1是；遥控需先回中再上拨才算新触发",
                     "source_name": "launcher_shoot.s2_mid",
-                    "source_address": 536878341,
+                    "source_address": 536878365,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_shoot.s2_mid",
-                      "variable_address": 536878341,
+                      "variable_address": 536878365,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -810,7 +810,7 @@
                 "label": "launcher_dial",
                 "comment": "",
                 "source_name": "launcher_dial",
-                "source_address": 536878112,
+                "source_address": 536878136,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -818,11 +818,11 @@
                     "label": "trigger_ready",
                     "comment": "已松开触发可再发：0时需先松开左键/S2回中",
                     "source_name": "launcher_dial.trigger_ready",
-                    "source_address": 536878145,
+                    "source_address": 536878169,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.trigger_ready",
-                      "variable_address": 536878145,
+                      "variable_address": 536878169,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -834,11 +834,11 @@
                     "label": "pending_single",
                     "comment": "已受理、等待拨盘启动：1是",
                     "source_name": "launcher_dial.pending_single",
-                    "source_address": 536878144,
+                    "source_address": 536878168,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.pending_single",
-                      "variable_address": 536878144,
+                      "variable_address": 536878168,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -862,7 +862,7 @@
                 "label": "launcher",
                 "comment": "",
                 "source_name": "launcher",
-                "source_address": 536877976,
+                "source_address": 536878000,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -870,11 +870,11 @@
                     "label": "fric_ready",
                     "comment": "摩擦轮达速：1达速才允许单发",
                     "source_name": "launcher.fric_ready",
-                    "source_address": 536878017,
+                    "source_address": 536878041,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.fric_ready",
-                      "variable_address": 536878017,
+                      "variable_address": 536878041,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -886,11 +886,11 @@
                     "label": "fric_target_rpm",
                     "comment": "摩擦轮目标转速 rpm",
                     "source_name": "launcher.fric_target_rpm",
-                    "source_address": 536877992,
+                    "source_address": 536878016,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.fric_target_rpm",
-                      "variable_address": 536877992,
+                      "variable_address": 536878016,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -902,11 +902,11 @@
                     "label": "fric_l_speed_rpm",
                     "comment": "左摩擦轮反馈转速 rpm",
                     "source_name": "launcher.fric_l_speed_rpm",
-                    "source_address": 536877996,
+                    "source_address": 536878020,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.fric_l_speed_rpm",
-                      "variable_address": 536877996,
+                      "variable_address": 536878020,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -918,11 +918,11 @@
                     "label": "fric_r_speed_rpm",
                     "comment": "右摩擦轮反馈转速 rpm",
                     "source_name": "launcher.fric_r_speed_rpm",
-                    "source_address": 536878000,
+                    "source_address": 536878024,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.fric_r_speed_rpm",
-                      "variable_address": 536878000,
+                      "variable_address": 536878024,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -934,11 +934,11 @@
                     "label": "dial_online",
                     "comment": "拨盘电机在线：1在线",
                     "source_name": "launcher.dial_online",
-                    "source_address": 536878018,
+                    "source_address": 536878042,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.dial_online",
-                      "variable_address": 536878018,
+                      "variable_address": 536878042,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -950,11 +950,11 @@
                     "label": "fault",
                     "comment": "机构故障锁存：1故障",
                     "source_name": "launcher.fault",
-                    "source_address": 536878020,
+                    "source_address": 536878044,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.fault",
-                      "variable_address": 536878020,
+                      "variable_address": 536878044,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -968,7 +968,7 @@
                 "label": "launcher_dial",
                 "comment": "",
                 "source_name": "launcher_dial",
-                "source_address": 536878112,
+                "source_address": 536878136,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -976,11 +976,11 @@
                     "label": "hold_allowed",
                     "comment": "允许拨盘保持：0时拨盘卸力",
                     "source_name": "launcher_dial.hold_allowed",
-                    "source_address": 536878142,
+                    "source_address": 536878166,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.hold_allowed",
-                      "variable_address": 536878142,
+                      "variable_address": 536878166,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -992,11 +992,11 @@
                     "label": "feed_allowed",
                     "comment": "允许供弹：保持+开轮+非过洞+供弹许可 都满足时为1",
                     "source_name": "launcher_dial.feed_allowed",
-                    "source_address": 536878143,
+                    "source_address": 536878167,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.feed_allowed",
-                      "variable_address": 536878143,
+                      "variable_address": 536878167,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1010,7 +1010,7 @@
                 "label": "launcher_speed",
                 "comment": "",
                 "source_name": "launcher_speed",
-                "source_address": 536878200,
+                "source_address": 536878224,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1018,11 +1018,11 @@
                     "label": "source_ready",
                     "comment": "弹速源有效：无裁判调试开关开启时整车使能即为1",
                     "source_name": "launcher_speed.source_ready",
-                    "source_address": 536878254,
+                    "source_address": 536878278,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_speed.source_ready",
-                      "variable_address": 536878254,
+                      "variable_address": 536878278,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1034,11 +1034,11 @@
                     "label": "feed_ready",
                     "comment": "弹速门放行：1允许新发射",
                     "source_name": "launcher_speed.feed_ready",
-                    "source_address": 536878255,
+                    "source_address": 536878279,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_speed.feed_ready",
-                      "variable_address": 536878255,
+                      "variable_address": 536878279,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1050,11 +1050,11 @@
                     "label": "block_reason",
                     "comment": "弹速阻止：0允许 1板间D6链路 2裁判离线 5高弹速锁止 7切换后隔离",
                     "source_name": "launcher_speed.block_reason",
-                    "source_address": 536878259,
+                    "source_address": 536878283,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_speed.block_reason",
-                      "variable_address": 536878259,
+                      "variable_address": 536878283,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1068,7 +1068,7 @@
                 "label": "launcher_heat",
                 "comment": "",
                 "source_name": "launcher_heat",
-                "source_address": 536878036,
+                "source_address": 536878060,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1076,11 +1076,11 @@
                     "label": "source",
                     "comment": "热量参数来源：0无（禁发）1裁判 2本地估算 3训练固定参数（无裁判调试）",
                     "source_name": "launcher_heat.source",
-                    "source_address": 536878060,
+                    "source_address": 536878084,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_heat.source",
-                      "variable_address": 536878060,
+                      "variable_address": 536878084,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1092,11 +1092,11 @@
                     "label": "ready",
                     "comment": "热量参数已建立：1是",
                     "source_name": "launcher_heat.ready",
-                    "source_address": 536878061,
+                    "source_address": 536878085,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_heat.ready",
-                      "variable_address": 536878061,
+                      "variable_address": 536878085,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1108,11 +1108,11 @@
                     "label": "heat",
                     "comment": "当前估算热量，热量单位；每发+10",
                     "source_name": "launcher_heat.heat",
-                    "source_address": 536878036,
+                    "source_address": 536878060,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_heat.heat",
-                      "variable_address": 536878036,
+                      "variable_address": 536878060,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1124,11 +1124,11 @@
                     "label": "heat_limit",
                     "comment": "热量上限；训练模式为400（台架值）",
                     "source_name": "launcher_heat.heat_limit",
-                    "source_address": 536878044,
+                    "source_address": 536878068,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_heat.heat_limit",
-                      "variable_address": 536878044,
+                      "variable_address": 536878068,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1140,11 +1140,11 @@
                     "label": "remaining",
                     "comment": "剩余热量预算 = 上限 - 当前热量",
                     "source_name": "launcher_heat.remaining",
-                    "source_address": 536878052,
+                    "source_address": 536878076,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_heat.remaining",
-                      "variable_address": 536878052,
+                      "variable_address": 536878076,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1156,11 +1156,11 @@
                     "label": "blocked",
                     "comment": "热量停发锁定：1锁定",
                     "source_name": "launcher_heat.blocked",
-                    "source_address": 536878062,
+                    "source_address": 536878086,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_heat.blocked",
-                      "variable_address": 536878062,
+                      "variable_address": 536878086,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1172,11 +1172,11 @@
                     "label": "target_rate",
                     "comment": "连发目标射频 发/s",
                     "source_name": "launcher_heat.target_rate",
-                    "source_address": 536878056,
+                    "source_address": 536878080,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_heat.target_rate",
-                      "variable_address": 536878056,
+                      "variable_address": 536878080,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1200,7 +1200,7 @@
                 "label": "launcher",
                 "comment": "",
                 "source_name": "launcher",
-                "source_address": 536877976,
+                "source_address": 536878000,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1208,11 +1208,11 @@
                     "label": "dial_angle",
                     "comment": "拨盘累计角度 count；一格 65536",
                     "source_name": "launcher.dial_angle",
-                    "source_address": 536878004,
+                    "source_address": 536878028,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.dial_angle",
-                      "variable_address": 536878004,
+                      "variable_address": 536878028,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1224,11 +1224,11 @@
                     "label": "dial_target_angle",
                     "comment": "拨盘目标角度 count；单发每次+65536",
                     "source_name": "launcher.dial_target_angle",
-                    "source_address": 536878008,
+                    "source_address": 536878032,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher.dial_target_angle",
-                      "variable_address": 536878008,
+                      "variable_address": 536878032,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1242,7 +1242,7 @@
                 "label": "launcher_dial",
                 "comment": "",
                 "source_name": "launcher_dial",
-                "source_address": 536878112,
+                "source_address": 536878136,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1250,11 +1250,11 @@
                     "label": "speed_target_dps",
                     "comment": "拨盘速度目标 deg/s",
                     "source_name": "launcher_dial.speed_target_dps",
-                    "source_address": 536878136,
+                    "source_address": 536878160,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.speed_target_dps",
-                      "variable_address": 536878136,
+                      "variable_address": 536878160,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1266,11 +1266,11 @@
                     "label": "output_current_raw",
                     "comment": "拨盘电流指令 raw；≥1500且低速持续200ms判堵转",
                     "source_name": "launcher_dial.output_current_raw",
-                    "source_address": 536878140,
+                    "source_address": 536878164,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.output_current_raw",
-                      "variable_address": 536878140,
+                      "variable_address": 536878164,
                       "variable_type": "I16",
                       "variable_size": 2,
                       "enabled": true,
@@ -1284,7 +1284,7 @@
                 "label": "dail_motor",
                 "comment": "",
                 "source_name": "dail_motor",
-                "source_address": 536871976,
+                "source_address": 536872000,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1292,7 +1292,7 @@
                     "label": "KT_motor_info",
                     "comment": "",
                     "source_name": "dail_motor.KT_motor_info",
-                    "source_address": 536871976,
+                    "source_address": 536872000,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1300,7 +1300,7 @@
                         "label": "rx_info",
                         "comment": "",
                         "source_name": "dail_motor.KT_motor_info.rx_info",
-                        "source_address": 536871992,
+                        "source_address": 536872016,
                         "expanded": true,
                         "variable": null,
                         "children": [
@@ -1308,11 +1308,11 @@
                             "label": "speed",
                             "comment": "拨盘反馈速度 deg/s",
                             "source_name": "dail_motor.KT_motor_info.rx_info.speed",
-                            "source_address": 536872020,
+                            "source_address": 536872044,
                             "expanded": true,
                             "variable": {
                               "variable_name": "dail_motor.KT_motor_info.rx_info.speed",
-                              "variable_address": 536872020,
+                              "variable_address": 536872044,
                               "variable_type": "I16",
                               "variable_size": 2,
                               "enabled": true,
@@ -1324,11 +1324,11 @@
                             "label": "current",
                             "comment": "拨盘反馈转矩电流 raw",
                             "source_name": "dail_motor.KT_motor_info.rx_info.current",
-                            "source_address": 536872018,
+                            "source_address": 536872042,
                             "expanded": true,
                             "variable": {
                               "variable_name": "dail_motor.KT_motor_info.rx_info.current",
-                              "variable_address": 536872018,
+                              "variable_address": 536872042,
                               "variable_type": "I16",
                               "variable_size": 2,
                               "enabled": true,
@@ -1356,7 +1356,7 @@
                 "label": "launcher_protection",
                 "comment": "",
                 "source_name": "launcher_protection",
-                "source_address": 536878396,
+                "source_address": 536878420,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1364,11 +1364,11 @@
                     "label": "active",
                     "comment": "全局保护停机中：1是",
                     "source_name": "launcher_protection.active",
-                    "source_address": 536878397,
+                    "source_address": 536878421,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_protection.active",
-                      "variable_address": 536878397,
+                      "variable_address": 536878421,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1380,11 +1380,11 @@
                     "label": "reason",
                     "comment": "最近保护原因：1拨盘堵转 2保持过流 3摩擦轮堵转 4机构故障",
                     "source_name": "launcher_protection.reason",
-                    "source_address": 536878396,
+                    "source_address": 536878420,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_protection.reason",
-                      "variable_address": 536878396,
+                      "variable_address": 536878420,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1396,11 +1396,11 @@
                     "label": "count",
                     "comment": "保护累计次数",
                     "source_name": "launcher_protection.count",
-                    "source_address": 536878400,
+                    "source_address": 536878424,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_protection.count",
-                      "variable_address": 536878400,
+                      "variable_address": 536878424,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1414,7 +1414,7 @@
                 "label": "launcher_dial",
                 "comment": "",
                 "source_name": "launcher_dial",
-                "source_address": 536878112,
+                "source_address": 536878136,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1422,11 +1422,11 @@
                     "label": "jam_locked",
                     "comment": "拨盘堵转卸力锁：1锁定；S2回中或重新按左键申请恢复",
                     "source_name": "launcher_dial.jam_locked",
-                    "source_address": 536878193,
+                    "source_address": 536878217,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.jam_locked",
-                      "variable_address": 536878193,
+                      "variable_address": 536878217,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1438,11 +1438,11 @@
                     "label": "jam_phase",
                     "comment": "排堵阶段：0正常 1反退 3正转确认 4卸力锁定",
                     "source_name": "launcher_dial.jam_phase",
-                    "source_address": 536878194,
+                    "source_address": 536878218,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial.jam_phase",
-                      "variable_address": 536878194,
+                      "variable_address": 536878218,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1456,7 +1456,7 @@
                 "label": "launcher_click",
                 "comment": "",
                 "source_name": "launcher_click",
-                "source_address": 536878376,
+                "source_address": 536878400,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1464,11 +1464,11 @@
                     "label": "single_failures",
                     "comment": "连续单发堵转次数，到3卸力",
                     "source_name": "launcher_click.single_failures",
-                    "source_address": 536878391,
+                    "source_address": 536878415,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_click.single_failures",
-                      "variable_address": 536878391,
+                      "variable_address": 536878415,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1482,7 +1482,7 @@
                 "label": "launcher_safety",
                 "comment": "",
                 "source_name": "launcher_safety",
-                "source_address": 536878476,
+                "source_address": 536878512,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1490,11 +1490,11 @@
                     "label": "jam_ms",
                     "comment": "低速大电流持续时间 ms；≥200确认堵转",
                     "source_name": "launcher_safety.jam_ms",
-                    "source_address": 536878508,
+                    "source_address": 536878544,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_safety.jam_ms",
-                      "variable_address": 536878508,
+                      "variable_address": 536878544,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1508,7 +1508,7 @@
                 "label": "dail_motor",
                 "comment": "",
                 "source_name": "dail_motor",
-                "source_address": 536871976,
+                "source_address": 536872000,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1516,7 +1516,7 @@
                     "label": "KT_motor_info",
                     "comment": "",
                     "source_name": "dail_motor.KT_motor_info",
-                    "source_address": 536871976,
+                    "source_address": 536872000,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1524,7 +1524,7 @@
                         "label": "rx_info",
                         "comment": "",
                         "source_name": "dail_motor.KT_motor_info.rx_info",
-                        "source_address": 536871992,
+                        "source_address": 536872016,
                         "expanded": true,
                         "variable": null,
                         "children": [
@@ -1532,11 +1532,11 @@
                             "label": "errorState",
                             "comment": "KT驱动错误位：&0x09非0视为故障",
                             "source_name": "dail_motor.KT_motor_info.rx_info.errorState",
-                            "source_address": 536872016,
+                            "source_address": 536872040,
                             "expanded": true,
                             "variable": {
                               "variable_name": "dail_motor.KT_motor_info.rx_info.errorState",
-                              "variable_address": 536872016,
+                              "variable_address": 536872040,
                               "variable_type": "U8",
                               "variable_size": 1,
                               "enabled": true,
@@ -1548,11 +1548,11 @@
                             "label": "temperature",
                             "comment": "KT驱动温度 ℃",
                             "source_name": "dail_motor.KT_motor_info.rx_info.temperature",
-                            "source_address": 536872012,
+                            "source_address": 536872036,
                             "expanded": true,
                             "variable": {
                               "variable_name": "dail_motor.KT_motor_info.rx_info.temperature",
-                              "variable_address": 536872012,
+                              "variable_address": 536872036,
                               "variable_type": "I8",
                               "variable_size": 1,
                               "enabled": true,

@@ -212,12 +212,15 @@ typedef struct
     uint32_t progress_ms; // 路径2观察窗，ms
     float progress_counts; // 路径2最小位移，count
     float progress_output_raw; // 路径2满输出门限，raw
+    float single_friction_raw; // 单发静摩擦补偿，raw，0~800
+    float single_jam_counts; // 单发超时判堵进展下限，count
     uint32_t par_clamped; // 参数被截断次数，次
 
     uint32_t single_ms; // 上一发起步到到位，ms
     float single_overshoot; // 上一发越过目标量，count
     float single_peak_dps; // 上一发峰值转速，deg/s
-    uint8_t jam_path; // 最近堵转路径，1电流2无进展
+    float single_progress; // 上一发结束时正向位移，count
+    uint8_t jam_path; // 最近堵转路径，1电流2无进展3单发超时无进展
     uint8_t jam_state; // 堵转时拨盘阶段，0~9
     int16_t jam_speed; // 堵转时反馈转速，deg/s
     int16_t jam_current; // 堵转时反馈电流，raw

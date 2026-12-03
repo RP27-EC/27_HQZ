@@ -137,6 +137,10 @@ static uint32_t launcher_dial_hole_release_tick; // 退出请求时刻，ms
 static uint32_t launcher_dial_hold_tx_tick; // 上次保持发送时刻，ms
 static uint32_t launcher_dial_hold_active_tick; // 上次保持纠偏时刻，ms
 static int64_t launcher_dial_target; /* 拨盘绝对目标角度，count */
+static int64_t launcher_dial_grid; // 格位基准角，count；单发目标对齐到它的整格
+static uint8_t launcher_dial_grid_valid; // 格位基准有效，0/1
+static uint32_t launcher_dial_grid_rebase; // 建基准时编码器重建计数
+static int64_t launcher_dial_single_start; // 本发起步角，count
 
 static pid_ctrl_t launcher_dial_angle_pid; /* 拨盘位置环 */
 static pid_ctrl_t launcher_dial_speed_pid; /* 拨盘单发速度环 */
@@ -831,6 +835,8 @@ static void Launcher_TuneDefault(void)
     launcher_tune.progress_ms = LAUNCHER_PROTECT_PROGRESS_MS;
     launcher_tune.progress_counts = LAUNCHER_PROTECT_PROGRESS_COUNTS;
     launcher_tune.progress_output_raw = LAUNCHER_PROTECT_OUTPUT_RAW;
+    launcher_tune.single_friction_raw = LAUNCHER_DIAL_SINGLE_FRICTION_RAW;
+    launcher_tune.single_jam_counts = LAUNCHER_DIAL_SINGLE_JAM_COUNTS;
 }
 
 static float Launcher_TuneClampF(float value, float min, float max)
@@ -876,6 +882,11 @@ static void Launcher_TuneClamp(void)
         Launcher_TuneClampF(launcher_tune.progress_counts, 0.0f, 65536.0f);
     launcher_tune.progress_output_raw =
         Launcher_TuneClampF(launcher_tune.progress_output_raw, 100.0f, 2000.0f);
+    launcher_tune.single_friction_raw =
+        Launcher_TuneClampF(launcher_tune.single_friction_raw, 0.0f, 800.0f);
+    launcher_tune.single_jam_counts =
+        Launcher_TuneClampF(launcher_tune.single_jam_counts, 0.0f,
+                            LAUNCHER_DIAL_ONE_SHOT_ANGLE);
 }
 
 /* 记录堵转判定瞬间的快照 */
@@ -898,6 +909,20 @@ static uint8_t Launcher_DialAtTarget(int64_t target)
 
     return (Launcher_AbsInt64(error) <=
             (int64_t)LAUNCHER_DIAL_STOP_ERROR) ? 1u : 0u;
+}
+
+/* 下一发目标：先把当前角就近归到格位，再向供弹方向加一格，
+   这样超时或连发停在半格时，下一发会补回格位而不是继续偏 */
+static int64_t Launcher_DialNextCell(void)
+{
+    const int64_t cell = (int64_t)LAUNCHER_DIAL_ONE_SHOT_ANGLE; /* 一格，count */
+    const int64_t dir = (LAUNCHER_DIAL_DIRECTION < 0.0f) ? -1 : 1; /* 供弹方向 */
+    int64_t pos = dir * ((int64_t)Launcher_DialAngle() - launcher_dial_grid) +
+                  cell / 2; /* 供弹方向坐标，偏半格做就近取整 */
+    int64_t index = pos / cell; /* 向下取整的格序号 */
+
+    if ((pos % cell) < 0) index--;
+    return launcher_dial_grid + dir * (index + 1) * cell;
 }
 
 /* 以力矩模式下发拨盘电流 */
@@ -953,6 +978,7 @@ static void Launcher_DialPositionControl(int64_t target)
 {
     float speed_target;    /* 位置环输出的速度目标 */
     int16_t current_output;/* 速度环输出的力矩电流 */
+    float drive;           /* 速度环输出加静摩擦补偿 */
 
     if (Launcher_DialOnline() == 0u)
     {
@@ -979,8 +1005,20 @@ static void Launcher_DialPositionControl(int64_t target)
         launcher_dial_speed_pid.target - launcher_dial_speed_pid.measure;
     single_pid_ctrl(&launcher_dial_speed_pid);
 
+    /* 静摩擦补偿：未进容差时按误差方向叠加固定电流，进容差即撤除 */
+    drive = launcher_dial_speed_pid.out;
+    if ((launcher_tune.single_friction_raw > 0.0f) &&
+        (fabsf(launcher_dial_angle_pid.err) > LAUNCHER_DIAL_STOP_ERROR))
+    {
+        drive += (launcher_dial_angle_pid.err > 0.0f) ?
+                 launcher_tune.single_friction_raw :
+                 -launcher_tune.single_friction_raw;
+        drive = constrain(drive, -launcher_dial_speed_pid.out_max,
+                          launcher_dial_speed_pid.out_max);
+    }
+
     current_output = (int16_t)constrain( /* 电流输出限幅 */
-        LAUNCHER_DIAL_OUTPUT_SIGN * launcher_dial_speed_pid.out,
+        LAUNCHER_DIAL_OUTPUT_SIGN * drive,
         -launcher_tune.current_limit_raw,
         launcher_tune.current_limit_raw);
     Launcher_DialApplyTorque(current_output);
@@ -1720,6 +1758,14 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
     if (launcher_dial_target_synced == 0u)
     {
         launcher.dial_zero_angle = Launcher_DialAngle();
+        /* 格位基准只在上电首次和编码器重建后建立，开关摩擦轮不重置 */
+        if ((launcher_dial_grid_valid == 0u) ||
+            (launcher_dial_grid_rebase != dail_motor.KT_motor_info.rx_info.rebase_count))
+        {
+            launcher_dial_grid = (int64_t)Launcher_DialAngle();
+            launcher_dial_grid_rebase = dail_motor.KT_motor_info.rx_info.rebase_count;
+            launcher_dial_grid_valid = 1u;
+        }
         Launcher_DialEnterHold(now, 1u);
         launcher_dial_target_synced = 1u;
     }
@@ -1824,8 +1870,8 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
     if (launcher_dial.pending_single != 0u)
     {
         launcher_dial.pending_single = 0u;
-        launcher_dial_target += (int64_t)(LAUNCHER_DIAL_DIRECTION *
-                                         LAUNCHER_DIAL_ONE_SHOT_ANGLE);
+        launcher_dial_single_start = (int64_t)Launcher_DialAngle();
+        launcher_dial_target = Launcher_DialNextCell();
         launcher_dial.state = LAUNCHER_SINGLE;
         launcher_dial.state_tick = now;
         launcher_dial.settling = 0u;
@@ -1914,6 +1960,8 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
                 launcher_tune.single_ms = now - launcher_dial.state_tick;
                 launcher_tune.single_overshoot = launcher_tune_overshoot;
                 launcher_tune.single_peak_dps = launcher_tune_peak;
+                launcher_tune.single_progress = LAUNCHER_DIAL_DIRECTION *
+                    (float)((int64_t)Launcher_DialAngle() - launcher_dial_single_start);
                 launcher_dial.completed_count++;
                 launcher_click.single_failures = 0u;
                 Launcher_DialEnterHold(now, 0u);
@@ -1926,8 +1974,19 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
         }
         if ((now - launcher_dial.state_tick) >= LAUNCHER_DIAL_SINGLE_TIMEOUT_MS)
         {
+            float progress = LAUNCHER_DIAL_DIRECTION *
+                (float)((int64_t)Launcher_DialAngle() - launcher_dial_single_start);
+
             launcher_dial.timeout_count++;
             launcher_dial.reject_reason = LAUNCHER_DIAL_REJECT_TIMEOUT;
+            launcher_tune.single_progress = progress;
+            if (progress < launcher_tune.single_jam_counts)
+            {
+                /* 超时且基本没走：按单发堵转反退1/4格，连续两次卸力锁 */
+                Launcher_TuneJamRecord(3u, &dail_motor.KT_motor_info.rx_info, now);
+                Launcher_DialJamDetected(now, 0u);
+                break;
+            }
             Launcher_DialEnterBrake(now);
             break;
         }
