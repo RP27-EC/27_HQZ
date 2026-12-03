@@ -54,8 +54,8 @@
 | `LAUNCHER_FRIC_REPEAT_STRONG_RPM / RELEASE_RPM` | 600 / 150 | 强恢复进入 / 退出速度不足量，rpm |
 | `LAUNCHER_SPEED_REPEAT_GAIN / REPEAT_STEP_RPM` | 100 / 200 | 连发弹速修正 rpm/(m/s) / 每组三发步长 rpm |
 | `LAUNCHER_SPEED_REPEAT_TRACK_RPM / REPEAT_SAT_MS` | 150 / 50 | 上调允许速度不足 rpm / 连续饱和阻断 ms |
-| `LAUNCHER_DIAL_ANGLE_KP` | 0.08 | 单发位置增益，(deg/s)/count |
-| `LAUNCHER_DIAL_SPEED_KP / KI / KD` | 0.1 / 0.05 / 0 | 单发速度环，当前默认参数 |
+| `LAUNCHER_DIAL_SINGLE_SPEED_DPS / DECEL_DPS2 / MIN_SPEED_DPS` | 3000 / 40000 / 300 | 单发转速规划：巡航 deg/s、减速度 deg/s²、最低接近 deg/s；待实调 |
+| `LAUNCHER_DIAL_SPEED_KP / KI / KD / INTEGRAL_MAX` | 0.35 / 0.01 / 0 / 60000 | 单发速度环；iout 上限 600 raw；待实调 |
 | `LAUNCHER_DIAL_HOLD_ANGLE_KP / HOLD_DEADBAND` | 0.04 / 100 | 待发位置增益 / count 死区 |
 | `LAUNCHER_DIAL_HOLD_SPEED_KP / KI / KD` | 0.15 / 0 / 0 | 待发速度阻尼，无积分 |
 | `LAUNCHER_DIAL_SETTLE_SPEED_DPS / SETTLE_TIME_MS` | 20 / 20 | 到位速度 deg/s / 确认 ms |
@@ -155,7 +155,7 @@ HAL 成功仅表示 CAN 驱动接纳发送，不能证明电机执行。目标�
 
 ### 一个单发请求如何完成
 
-`shoot_level:0→1` 且单发模式 → 检查保持/供弹许可、READY、触发已释放、双轮达速及弹速路径许可 → 预占 10 热量并记录源序号 → 保存一个待启动请求 → KT 启动入队成功 → 旧目标累加 65536 count 并等待逐发弹速 → 位置环给速度目标、速度环给电流 → 误差≤500 count 且速度≤20 deg/s 持续20 ms → 完成计数增加并保持原目标；下一发不依赖上一发弹速反馈，仅保留拨盘就绪、达速、热量、链路及高弹速保护等门控。
+`shoot_level:0→1` 且单发模式 → 检查保持/供弹许可、READY、触发已释放、双轮达速及弹速路径许可 → 预占 10 热量并记录源序号 → 保存一个待启动请求 → KT 启动入队成功 → 目标取"当前角就近归格再加一格"并等待逐发弹速 → 按剩余距离规划速度目标 v=min(巡航, √(2·减速度·剩余角))、不低于最低接近转速，速度环给电流 → 误差≤500 count 且速度≤settle_speed_dps（默认80 deg/s）持续 settle_ms（默认20 ms） → 完成计数增加并保持原目标；下一发不依赖上一发弹速反馈，仅保留拨盘就绪、达速、热量、链路及高弹速保护等门控。
 
 忙碌时的新上升沿被拒绝，当前没有多单发队列；连续快速点击不保证每个点击都被执行。启动待发和动作超时是不同阶段，分别为 50 ms、500 ms；超时后的重新供弹要求释放触发。
 

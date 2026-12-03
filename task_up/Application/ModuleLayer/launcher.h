@@ -204,7 +204,9 @@ extern launcher_protection_t launcher_protection;
 typedef struct
 {
     float current_limit_raw; // 拨盘电流总限幅，raw，0~2000
-    float single_max_speed_dps; // 单发位置环速度上限，deg/s
+    float single_speed_dps; // 单发巡航转速，deg/s，100~7000
+    float single_decel_dps2; // 单发减速度，deg/s^2，决定刹车距离
+    float single_min_speed_dps; // 单发最低接近转速，deg/s，0~2000
     float repeat_speed_dps; // 连发固定转速，0跟热量射频，deg/s
     float jam_current_raw; // 堵转电流阈值，raw
     float jam_speed_dps; // 堵转低速阈值，deg/s
@@ -212,8 +214,6 @@ typedef struct
     uint32_t progress_ms; // 路径2观察窗，ms
     float progress_counts; // 路径2最小位移，count
     float progress_output_raw; // 路径2满输出门限，raw
-    float single_friction_raw; // 单发静摩擦补偿，raw，0~800
-    float friction_band_counts; // 补偿生效距离，离目标远于此才加，count
     float single_jam_counts; // 单发超时判堵进展下限，count
     float settle_speed_dps; // 单发到位转速上限，deg/s，5~500
     uint32_t settle_ms; // 单发到位连续确认，ms，0~200

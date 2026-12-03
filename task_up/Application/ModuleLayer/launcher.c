@@ -5,6 +5,7 @@
 
 #include "communicate.h"
 #include "launcher_config.h"
+#include "launcher_profile.h"
 #include "main.h"
 #include "motor.h"
 #include "pid.h"
@@ -142,7 +143,6 @@ static uint8_t launcher_dial_grid_valid; // 格位基准有效，0/1
 static uint32_t launcher_dial_grid_rebase; // 建基准时编码器重建计数
 static int64_t launcher_dial_single_start; // 本发起步角，count
 
-static pid_ctrl_t launcher_dial_angle_pid; /* 拨盘位置环 */
 static pid_ctrl_t launcher_dial_speed_pid; /* 拨盘单发速度环 */
 pid_ctrl_t launcher_dial_repeat_pid; /* 拨盘连发速度环 */
 static pid_ctrl_t launcher_dial_brake_pid; /* 拨盘释放制动环 */
@@ -827,7 +827,9 @@ static void Launcher_TuneDefault(void)
 {
     memset(&launcher_tune, 0, sizeof(launcher_tune));
     launcher_tune.current_limit_raw = LAUNCHER_DIAL_CURRENT_LIMIT;
-    launcher_tune.single_max_speed_dps = (float)LAUNCHER_DIAL_MAX_SPEED_DPS;
+    launcher_tune.single_speed_dps = LAUNCHER_DIAL_SINGLE_SPEED_DPS;
+    launcher_tune.single_decel_dps2 = LAUNCHER_DIAL_SINGLE_DECEL_DPS2;
+    launcher_tune.single_min_speed_dps = LAUNCHER_DIAL_SINGLE_MIN_SPEED_DPS;
     launcher_tune.repeat_speed_dps = 0.0f;
     launcher_tune.jam_current_raw = (float)LAUNCHER_DIAL_JAM_CURRENT_RAW;
     launcher_tune.jam_speed_dps = (float)LAUNCHER_DIAL_JAM_SPEED_DPS;
@@ -835,11 +837,9 @@ static void Launcher_TuneDefault(void)
     launcher_tune.progress_ms = LAUNCHER_PROTECT_PROGRESS_MS;
     launcher_tune.progress_counts = LAUNCHER_PROTECT_PROGRESS_COUNTS;
     launcher_tune.progress_output_raw = LAUNCHER_PROTECT_OUTPUT_RAW;
-    launcher_tune.single_friction_raw = LAUNCHER_DIAL_SINGLE_FRICTION_RAW;
     launcher_tune.single_jam_counts = LAUNCHER_DIAL_SINGLE_JAM_COUNTS;
     launcher_tune.settle_speed_dps = (float)LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS;
     launcher_tune.settle_ms = LAUNCHER_DIAL_SINGLE_SETTLE_MS;
-    launcher_tune.friction_band_counts = LAUNCHER_DIAL_SINGLE_FRICTION_BAND;
 }
 
 static float Launcher_TuneClampF(float value, float min, float max)
@@ -867,9 +867,13 @@ static void Launcher_TuneClamp(void)
 {
     launcher_tune.current_limit_raw =
         Launcher_TuneClampF(launcher_tune.current_limit_raw, 0.0f, 2000.0f);
-    launcher_tune.single_max_speed_dps =
-        Launcher_TuneClampF(launcher_tune.single_max_speed_dps, 0.0f,
+    launcher_tune.single_speed_dps =
+        Launcher_TuneClampF(launcher_tune.single_speed_dps, 100.0f,
                             (float)LAUNCHER_DIAL_MAX_SPEED_DPS);
+    launcher_tune.single_decel_dps2 =
+        Launcher_TuneClampF(launcher_tune.single_decel_dps2, 1000.0f, 500000.0f);
+    launcher_tune.single_min_speed_dps =
+        Launcher_TuneClampF(launcher_tune.single_min_speed_dps, 0.0f, 2000.0f);
     launcher_tune.repeat_speed_dps =
         Launcher_TuneClampF(launcher_tune.repeat_speed_dps, 0.0f,
                             (float)LAUNCHER_DIAL_REPEAT_SPEED_DPS);
@@ -885,8 +889,6 @@ static void Launcher_TuneClamp(void)
         Launcher_TuneClampF(launcher_tune.progress_counts, 0.0f, 65536.0f);
     launcher_tune.progress_output_raw =
         Launcher_TuneClampF(launcher_tune.progress_output_raw, 100.0f, 2000.0f);
-    launcher_tune.single_friction_raw =
-        Launcher_TuneClampF(launcher_tune.single_friction_raw, 0.0f, 800.0f);
     launcher_tune.single_jam_counts =
         Launcher_TuneClampF(launcher_tune.single_jam_counts, 0.0f,
                             LAUNCHER_DIAL_ONE_SHOT_ANGLE);
@@ -894,9 +896,6 @@ static void Launcher_TuneClamp(void)
         Launcher_TuneClampF(launcher_tune.settle_speed_dps, 5.0f, 500.0f);
     launcher_tune.settle_ms =
         Launcher_TuneClampU(launcher_tune.settle_ms, 0u, 200u);
-    launcher_tune.friction_band_counts =
-        Launcher_TuneClampF(launcher_tune.friction_band_counts,
-                            LAUNCHER_DIAL_STOP_ERROR, 32768.0f);
 }
 
 /* 记录堵转判定瞬间的快照 */
@@ -925,14 +924,9 @@ static uint8_t Launcher_DialAtTarget(int64_t target)
    这样超时或连发停在半格时，下一发会补回格位而不是继续偏 */
 static int64_t Launcher_DialNextCell(void)
 {
-    const int64_t cell = (int64_t)LAUNCHER_DIAL_ONE_SHOT_ANGLE; /* 一格，count */
-    const int64_t dir = (LAUNCHER_DIAL_DIRECTION < 0.0f) ? -1 : 1; /* 供弹方向 */
-    int64_t pos = dir * ((int64_t)Launcher_DialAngle() - launcher_dial_grid) +
-                  cell / 2; /* 供弹方向坐标，偏半格做就近取整 */
-    int64_t index = pos / cell; /* 向下取整的格序号 */
-
-    if ((pos % cell) < 0) index--;
-    return launcher_dial_grid + dir * (index + 1) * cell;
+    return LauncherProfile_NextCell((int64_t)Launcher_DialAngle(), launcher_dial_grid,
+                                    (LAUNCHER_DIAL_DIRECTION < 0.0f) ? -1 : 1,
+                                    (int64_t)LAUNCHER_DIAL_ONE_SHOT_ANGLE);
 }
 
 /* 以力矩模式下发拨盘电流 */
@@ -952,7 +946,6 @@ static void Launcher_DialApplyTorque(int16_t current)
 /* 清空拨盘 PID 历史状态 */
 static void Launcher_DialClearPid(void)
 {
-    integral_to_zero(&launcher_dial_angle_pid);
     integral_to_zero(&launcher_dial_speed_pid);
     integral_to_zero(&launcher_dial_repeat_pid);
     integral_to_zero(&launcher_dial_brake_pid);
@@ -983,12 +976,14 @@ static HAL_StatusTypeDef Launcher_DialRun(void)
     return dail_motor.tx_W_cmd(&dail_motor, MOTOR_RUN_ID);
 }
 
-/* 位置环生成速度目标，再由速度环出力矩 */
-static void Launcher_DialPositionControl(int64_t target)
+/* 单发/反退：按剩余距离规划速度目标，速度环出力矩。
+   远处按巡航转速推进，遇阻转速下降时速度误差变大、输出自动升到限幅；
+   近目标按减速度收速，进到位容差后速度目标为0并清积分，防止余量推过目标 */
+static void Launcher_DialProfileControl(int64_t target)
 {
-    float speed_target;    /* 位置环输出的速度目标 */
-    int16_t current_output;/* 速度环输出的力矩电流 */
-    float drive;           /* 速度环输出加静摩擦补偿 */
+    float remain;           /* 剩余距离，count */
+    float speed_target;     /* 规划速度目标，deg/s */
+    int16_t current_output; /* 速度环输出的力矩电流 */
 
     if (Launcher_DialOnline() == 0u)
     {
@@ -997,14 +992,12 @@ static void Launcher_DialPositionControl(int64_t target)
         return;
     }
 
-    launcher_dial_angle_pid.target = (float)target; /* 目标角 */
-    launcher_dial_angle_pid.measure = (float)Launcher_DialAngle(); /* 反馈角 */
-    launcher_dial_angle_pid.err = (float)(target - (int64_t)Launcher_DialAngle());
-    single_pid_ctrl(&launcher_dial_angle_pid);
-
-    speed_target = constrain(launcher_dial_angle_pid.out, /* 限制速度目标 */
-                             -launcher_tune.single_max_speed_dps,
-                             launcher_tune.single_max_speed_dps);
+    remain = (float)(target - (int64_t)Launcher_DialAngle());
+    speed_target = LauncherProfile_Speed(remain, LAUNCHER_DIAL_STOP_ERROR,
+                                         launcher_tune.single_speed_dps,
+                                         launcher_tune.single_decel_dps2,
+                                         launcher_tune.single_min_speed_dps);
+    if (speed_target == 0.0f) integral_to_zero(&launcher_dial_speed_pid);
     launcher_dial.speed_target_dps = speed_target;
 
     launcher_dial_speed_pid.target = speed_target; /* 速度目标 */
@@ -1015,21 +1008,8 @@ static void Launcher_DialPositionControl(int64_t target)
         launcher_dial_speed_pid.target - launcher_dial_speed_pid.measure;
     single_pid_ctrl(&launcher_dial_speed_pid);
 
-    /* 静摩擦补偿：只在单发、只朝供弹方向、离目标还远于 friction_band 时叠加；
-       近目标或已越过目标即撤除，避免在目标两侧正反推形成抖动 */
-    drive = launcher_dial_speed_pid.out;
-    if ((launcher_dial.state == LAUNCHER_SINGLE) &&
-        (launcher_tune.single_friction_raw > 0.0f) &&
-        ((LAUNCHER_DIAL_DIRECTION * launcher_dial_angle_pid.err) >
-         launcher_tune.friction_band_counts))
-    {
-        drive += LAUNCHER_DIAL_DIRECTION * launcher_tune.single_friction_raw;
-        drive = constrain(drive, -launcher_dial_speed_pid.out_max,
-                          launcher_dial_speed_pid.out_max);
-    }
-
     current_output = (int16_t)constrain( /* 电流输出限幅 */
-        LAUNCHER_DIAL_OUTPUT_SIGN * drive,
+        LAUNCHER_DIAL_OUTPUT_SIGN * launcher_dial_speed_pid.out,
         -launcher_tune.current_limit_raw,
         launcher_tune.current_limit_raw);
     Launcher_DialApplyTorque(current_output);
@@ -2065,7 +2045,7 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
         Launcher_DialBrakeControl();
         break;
     default:
-        Launcher_DialPositionControl(launcher_dial_target);
+        Launcher_DialProfileControl(launcher_dial_target);
         break;
     }
 }
@@ -2332,16 +2312,6 @@ void Launcher_Init(void)
         pid->out = 0.0f;
     }
 
-    launcher_dial_angle_pid.kp = LAUNCHER_DIAL_ANGLE_KP;
-    launcher_dial_angle_pid.ki = LAUNCHER_DIAL_ANGLE_KI;
-    launcher_dial_angle_pid.kd = LAUNCHER_DIAL_ANGLE_KD;
-    launcher_dial_angle_pid.integral = 0.0f;
-    launcher_dial_angle_pid.integral_max = LAUNCHER_DIAL_ANGLE_INTEGRAL_MAX;
-    launcher_dial_angle_pid.out_max = (float)LAUNCHER_DIAL_MAX_SPEED_DPS;
-    launcher_dial_angle_pid.deadband = LAUNCHER_DIAL_ANGLE_DEADBAND;
-    launcher_dial_angle_pid.d_filter_alpha = 0.0f;
-    launcher_dial_angle_pid.out = 0.0f;
-
     launcher_dial_speed_pid.kp = LAUNCHER_DIAL_SPEED_KP;
     launcher_dial_speed_pid.ki = LAUNCHER_DIAL_SPEED_KI;
     launcher_dial_speed_pid.kd = LAUNCHER_DIAL_SPEED_KD;
@@ -2375,7 +2345,8 @@ void Launcher_Init(void)
     launcher_dial_brake_pid.d_filter_alpha = 0.0f;
     launcher_dial_brake_pid.out = 0.0f;
 
-    launcher_dial_hold_angle_pid = launcher_dial_angle_pid;
+    memset(&launcher_dial_hold_angle_pid, 0, sizeof(launcher_dial_hold_angle_pid));
+    launcher_dial_hold_angle_pid.out_max = (float)LAUNCHER_DIAL_MAX_SPEED_DPS;
     launcher_dial_hold_angle_pid.kp = LAUNCHER_DIAL_HOLD_ANGLE_KP;
     launcher_dial_hold_angle_pid.ki = 0.0f;
     launcher_dial_hold_angle_pid.kd = 0.0f;

@@ -4,84 +4,247 @@
       "label": "01 结论（每发/每次堵转后看这组）",
       "comment": "单发看耗时/越过量/峰值；连发看堵转快照",
       "items": [
-        {"name": "launcher_dial.state", "comment": "拨盘阶段：3待发 4单发 5连发 6反退 8制动 9故障锁", "curve": "拨盘阶段"},
-        {"name": "launcher_tune.single_ms", "comment": "上一发从起步到到位耗时 ms（超时上限500）"},
-        {"name": "launcher_tune.single_overshoot", "comment": "上一发越过目标量 count（一格65536，到位容差500）"},
-        {"name": "launcher_tune.single_peak_dps", "comment": "上一发峰值转速 deg/s"},
-        {"name": "launcher_tune.single_progress", "comment": "上一发结束时正向位移 count（一格65536；超时时看走了多少）"},
-        {"name": "launcher_dial.completed_count", "comment": "单发到位次数"},
-        {"name": "launcher_dial.timeout_count", "comment": "单发超时次数（500ms没到位）"},
-        {"name": "launcher_tune.jam_events", "comment": "堵转判定累计次数"},
-        {"name": "launcher_tune.jam_path", "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展 3单发超时且位移不足"},
-        {"name": "launcher_tune.jam_state", "comment": "判堵转时拨盘阶段：4单发 5连发"},
-        {"name": "launcher_tune.jam_speed", "comment": "判堵转时反馈转速 deg/s"},
-        {"name": "launcher_tune.jam_current", "comment": "判堵转时反馈电流 raw"},
-        {"name": "launcher_tune.jam_output", "comment": "判堵转时电流指令 raw；等于限幅说明力矩顶满"},
-        {"name": "launcher_dial.jam_attempts", "comment": "连发堵转次数 0~3，到3卸力锁；越过卡住点一格自动清零"},
-        {"name": "launcher_dial.torque_tx_status", "comment": "最近力矩指令CAN发送结果：0成功 1错误 2忙 3超时"},
-        {"name": "launcher_dial.run_tx_status", "comment": "最近启机指令发送结果：0成功；非0说明电机可能未进入运行态"},
-        {"name": "dail_motor.KT_motor_info.rx_info.errorState", "comment": "KT驱动错误位：&0x09非0视为故障（低压/过温）"},
-        {"name": "dail_motor.KT_motor_info.rx_info.temperature", "comment": "KT驱动温度 ℃"},
-        {"name": "launcher_dial.jam_locked", "comment": "堵转卸力锁：1锁定；S2回中或重新按左键恢复"},
-        {"name": "launcher_heat.target_rate", "comment": "热量给出的连发射频 发/s（×360=连发转速）"},
-        {"name": "launcher_heat.heat", "comment": "本地估算热量；到上限400附近会停发"}
+        {
+          "name": "launcher_dial.state",
+          "comment": "拨盘阶段：3待发 4单发 5连发 6反退 8制动 9故障锁",
+          "curve": "拨盘阶段"
+        },
+        {
+          "name": "launcher_tune.single_ms",
+          "comment": "上一发从起步到到位耗时 ms（超时上限500）"
+        },
+        {
+          "name": "launcher_tune.single_overshoot",
+          "comment": "上一发越过目标量 count（一格65536，到位容差500）"
+        },
+        {
+          "name": "launcher_tune.single_peak_dps",
+          "comment": "上一发峰值转速 deg/s"
+        },
+        {
+          "name": "launcher_tune.single_progress",
+          "comment": "上一发结束时正向位移 count（一格65536；超时时看走了多少）"
+        },
+        {
+          "name": "launcher_dial.completed_count",
+          "comment": "单发到位次数"
+        },
+        {
+          "name": "launcher_dial.timeout_count",
+          "comment": "单发超时次数（500ms没到位）"
+        },
+        {
+          "name": "launcher_tune.jam_events",
+          "comment": "堵转判定累计次数"
+        },
+        {
+          "name": "launcher_tune.jam_path",
+          "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展 3单发超时且位移不足"
+        },
+        {
+          "name": "launcher_tune.jam_state",
+          "comment": "判堵转时拨盘阶段：4单发 5连发"
+        },
+        {
+          "name": "launcher_tune.jam_speed",
+          "comment": "判堵转时反馈转速 deg/s"
+        },
+        {
+          "name": "launcher_tune.jam_current",
+          "comment": "判堵转时反馈电流 raw"
+        },
+        {
+          "name": "launcher_tune.jam_output",
+          "comment": "判堵转时电流指令 raw；等于限幅说明力矩顶满"
+        },
+        {
+          "name": "launcher_dial.jam_attempts",
+          "comment": "连发堵转次数 0~3，到3卸力锁；越过卡住点一格自动清零"
+        },
+        {
+          "name": "launcher_dial.torque_tx_status",
+          "comment": "最近力矩指令CAN发送结果：0成功 1错误 2忙 3超时"
+        },
+        {
+          "name": "launcher_dial.run_tx_status",
+          "comment": "最近启机指令发送结果：0成功；非0说明电机可能未进入运行态"
+        },
+        {
+          "name": "dail_motor.KT_motor_info.rx_info.errorState",
+          "comment": "KT驱动错误位：&0x09非0视为故障（低压/过温）"
+        },
+        {
+          "name": "dail_motor.KT_motor_info.rx_info.temperature",
+          "comment": "KT驱动温度 ℃"
+        },
+        {
+          "name": "launcher_dial.jam_locked",
+          "comment": "堵转卸力锁：1锁定；S2回中或重新按左键恢复"
+        },
+        {
+          "name": "launcher_heat.target_rate",
+          "comment": "热量给出的连发射频 发/s（×360=连发转速）"
+        },
+        {
+          "name": "launcher_heat.heat",
+          "comment": "本地估算热量；到上限400附近会停发"
+        }
       ]
     },
     {
       "label": "02 在线参数（写）",
       "comment": "写入下一周期生效，越界自动截断并计 par_clamped；上电恢复宏默认值",
       "items": [
-        {"name": "launcher_tune.current_limit_raw", "comment": "拨盘电流总限幅 raw，0~2000，默认2000；各环 out_max 之后再限一次"},
-        {"name": "launcher_tune.single_max_speed_dps", "comment": "单发位置环速度上限 deg/s，0~7000，默认7000"},
-        {"name": "launcher_tune.repeat_speed_dps", "comment": "连发固定转速 deg/s，0~6000；0=按热量射频×360，调连发速度环时写固定值"},
-        {"name": "launcher_tune.jam_current_raw", "comment": "堵转路径1电流阈值 raw，100~2000，默认1500"},
-        {"name": "launcher_tune.jam_speed_dps", "comment": "堵转低速阈值 deg/s，0~500，默认10（两条路径共用）"},
-        {"name": "launcher_tune.jam_confirm_ms", "comment": "堵转路径1确认时长 ms，20~2000，默认200"},
-        {"name": "launcher_tune.progress_ms", "comment": "堵转路径2观察窗 ms，50~2000，默认300"},
-        {"name": "launcher_tune.progress_counts", "comment": "堵转路径2最小正向位移 count，默认100"},
-        {"name": "launcher_tune.progress_output_raw", "comment": "堵转路径2满输出门限 raw，100~2000，默认1500"},
-        {"name": "launcher_tune.single_friction_raw", "comment": "单发静摩擦补偿 raw，0~800，默认0；只朝供弹方向、离目标远于生效距离时叠加"},
-        {"name": "launcher_tune.friction_band_counts", "comment": "补偿生效距离 count，500~32768，默认1500；离目标小于此值或已越过目标即撤除补偿"},
-        {"name": "launcher_tune.single_jam_counts", "comment": "单发超时判堵位移下限 count，默认16384（1/4格）；超时且位移低于此值→反退1/4格"},
-        {"name": "launcher_tune.settle_speed_dps", "comment": "单发到位转速上限 deg/s，5~500，默认80；KT静止反馈抖±30~90，太小会到位了还判超时"},
-        {"name": "launcher_tune.settle_ms", "comment": "单发到位连续确认 ms，0~200，默认20"},
-        {"name": "launcher_tune.par_clamped", "comment": "参数越界被截断次数；写后增加说明写的值超范围"}
+        {
+          "name": "launcher_tune.current_limit_raw",
+          "comment": "拨盘电流总限幅 raw，0~2000，默认2000；各环 out_max 之后再限一次"
+        },
+        {
+          "name": "launcher_tune.single_speed_dps",
+          "comment": "单发巡航转速 deg/s，100~7000，默认3000；远处按此转速推进"
+        },
+        {
+          "name": "launcher_tune.single_decel_dps2",
+          "comment": "单发减速度 deg/s²，1000~500000，默认40000；越大刹车越晚越猛"
+        },
+        {
+          "name": "launcher_tune.single_min_speed_dps",
+          "comment": "单发最低接近转速 deg/s，0~2000，默认300；收尾爬不动就加"
+        },
+        {
+          "name": "launcher_tune.repeat_speed_dps",
+          "comment": "连发固定转速 deg/s，0~6000；0=按热量射频×360，调连发速度环时写固定值"
+        },
+        {
+          "name": "launcher_tune.jam_current_raw",
+          "comment": "堵转路径1电流阈值 raw，100~2000，默认1500"
+        },
+        {
+          "name": "launcher_tune.jam_speed_dps",
+          "comment": "堵转低速阈值 deg/s，0~500，默认10（两条路径共用）"
+        },
+        {
+          "name": "launcher_tune.jam_confirm_ms",
+          "comment": "堵转路径1确认时长 ms，20~2000，默认200"
+        },
+        {
+          "name": "launcher_tune.progress_ms",
+          "comment": "堵转路径2观察窗 ms，50~2000，默认300"
+        },
+        {
+          "name": "launcher_tune.progress_counts",
+          "comment": "堵转路径2最小正向位移 count，默认100"
+        },
+        {
+          "name": "launcher_tune.progress_output_raw",
+          "comment": "堵转路径2满输出门限 raw，100~2000，默认1500"
+        },
+        {
+          "name": "launcher_tune.single_jam_counts",
+          "comment": "单发超时判堵位移下限 count，默认16384（1/4格）；超时且位移低于此值→反退1/4格"
+        },
+        {
+          "name": "launcher_tune.settle_speed_dps",
+          "comment": "单发到位转速上限 deg/s，5~500，默认80；KT静止反馈抖±30~90，太小会到位了还判超时"
+        },
+        {
+          "name": "launcher_tune.settle_ms",
+          "comment": "单发到位连续确认 ms，0~200，默认20"
+        },
+        {
+          "name": "launcher_tune.par_clamped",
+          "comment": "参数越界被截断次数；写后增加说明写的值超范围"
+        }
       ]
     },
     {
-      "label": "03 单发 PID（写）",
-      "comment": "位置环输出速度目标→速度环输出电流；iout上限 = ki × integral_max",
+      "label": "03 单发速度环 PID（写）",
+      "comment": "速度目标由转速规划给出；iout上限 = ki × integral_max；遇阻时输出应能升到 out_max",
       "items": [
-        {"name": "launcher_dial_angle_pid.kp", "comment": "单发位置环 kp，(deg/s)/count，默认0.08"},
-        {"name": "launcher_dial_angle_pid.out", "comment": "位置环输出速度目标 deg/s"},
-        {"name": "launcher_dial_speed_pid.kp", "comment": "单发速度环 kp，raw/(deg/s)，默认0.1"},
-        {"name": "launcher_dial_speed_pid.ki", "comment": "单发速度环 ki，默认0.05"},
-        {"name": "launcher_dial_speed_pid.integral_max", "comment": "单发速度环误差累加上限，默认500；iout上限=ki×此值"},
-        {"name": "launcher_dial_speed_pid.out_max", "comment": "单发速度环输出限幅 raw，默认1500"},
-        {"name": "launcher_dial_speed_pid.pout", "comment": "速度环比例输出 raw"},
-        {"name": "launcher_dial_speed_pid.iout", "comment": "速度环积分输出 raw"}
+        {
+          "name": "launcher_dial_speed_pid.kp",
+          "comment": "单发速度环 kp，raw/(deg/s)，默认0.35"
+        },
+        {
+          "name": "launcher_dial_speed_pid.ki",
+          "comment": "单发速度环 ki，默认0.01"
+        },
+        {
+          "name": "launcher_dial_speed_pid.integral_max",
+          "comment": "单发速度环误差累加上限，默认60000；iout上限=ki×此值=600"
+        },
+        {
+          "name": "launcher_dial_speed_pid.out_max",
+          "comment": "单发速度环输出限幅 raw，默认1500"
+        },
+        {
+          "name": "launcher_dial_speed_pid.pout",
+          "comment": "速度环比例输出 raw"
+        },
+        {
+          "name": "launcher_dial_speed_pid.iout",
+          "comment": "速度环积分输出 raw"
+        }
       ]
     },
     {
       "label": "04 连发速度环 PID（写）",
       "comment": "目标=repeat_speed_dps 或 射频×360；iout上限 = ki × integral_max",
       "items": [
-        {"name": "launcher_dial_repeat_pid.kp", "comment": "连发速度环 kp，raw/(deg/s)，默认0.35"},
-        {"name": "launcher_dial_repeat_pid.ki", "comment": "连发速度环 ki，默认0"},
-        {"name": "launcher_dial_repeat_pid.integral_max", "comment": "连发误差累加上限，默认500；iout上限=ki×此值"},
-        {"name": "launcher_dial_repeat_pid.out_max", "comment": "连发输出限幅 raw，默认1500（等于堵转阈值，力矩无余量）"},
-        {"name": "launcher_dial_repeat_pid.pout", "comment": "连发比例输出 raw"},
-        {"name": "launcher_dial_repeat_pid.iout", "comment": "连发积分输出 raw"}
+        {
+          "name": "launcher_dial_repeat_pid.kp",
+          "comment": "连发速度环 kp，raw/(deg/s)，默认0.35"
+        },
+        {
+          "name": "launcher_dial_repeat_pid.ki",
+          "comment": "连发速度环 ki，默认0"
+        },
+        {
+          "name": "launcher_dial_repeat_pid.integral_max",
+          "comment": "连发误差累加上限，默认500；iout上限=ki×此值"
+        },
+        {
+          "name": "launcher_dial_repeat_pid.out_max",
+          "comment": "连发输出限幅 raw，默认1500（等于堵转阈值，力矩无余量）"
+        },
+        {
+          "name": "launcher_dial_repeat_pid.pout",
+          "comment": "连发比例输出 raw"
+        },
+        {
+          "name": "launcher_dial_repeat_pid.iout",
+          "comment": "连发积分输出 raw"
+        }
       ]
     },
     {
       "label": "05 实时曲线",
       "items": [
-        {"name": "launcher_dial.speed_target_dps", "comment": "拨盘速度目标 deg/s", "curve": "速度目标"},
-        {"name": "dail_motor.KT_motor_info.rx_info.speed", "comment": "拨盘反馈速度 deg/s", "curve": "反馈速度"},
-        {"name": "launcher_dial.output_current_raw", "comment": "拨盘电流指令 raw", "curve": "电流指令"},
-        {"name": "dail_motor.KT_motor_info.rx_info.current", "comment": "拨盘反馈电流 raw", "curve": "反馈电流"},
-        {"name": "launcher_dial.target_error", "comment": "单发位置误差 count（目标-反馈）", "curve": "位置误差"}
+        {
+          "name": "launcher_dial.speed_target_dps",
+          "comment": "拨盘速度目标 deg/s",
+          "curve": "速度目标"
+        },
+        {
+          "name": "dail_motor.KT_motor_info.rx_info.speed",
+          "comment": "拨盘反馈速度 deg/s",
+          "curve": "反馈速度"
+        },
+        {
+          "name": "launcher_dial.output_current_raw",
+          "comment": "拨盘电流指令 raw",
+          "curve": "电流指令"
+        },
+        {
+          "name": "dail_motor.KT_motor_info.rx_info.current",
+          "comment": "拨盘反馈电流 raw",
+          "curve": "反馈电流"
+        },
+        {
+          "name": "launcher_dial.target_error",
+          "comment": "单发位置误差 count（目标-反馈）",
+          "curve": "位置误差"
+        }
       ]
     }
   ]

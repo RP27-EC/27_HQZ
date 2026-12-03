@@ -147,61 +147,61 @@
       "size": 4
     },
     {
-      "name": "launcher_tune.single_max_speed_dps",
+      "name": "launcher_tune.single_speed_dps",
       "address": 536878436,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "launcher_tune.repeat_speed_dps",
+      "name": "launcher_tune.single_decel_dps2",
       "address": 536878440,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "launcher_tune.jam_current_raw",
+      "name": "launcher_tune.single_min_speed_dps",
       "address": 536878444,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "launcher_tune.jam_speed_dps",
+      "name": "launcher_tune.repeat_speed_dps",
       "address": 536878448,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "launcher_tune.jam_confirm_ms",
+      "name": "launcher_tune.jam_current_raw",
       "address": 536878452,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "launcher_tune.jam_speed_dps",
+      "address": 536878456,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "launcher_tune.jam_confirm_ms",
+      "address": 536878460,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "launcher_tune.progress_ms",
-      "address": 536878456,
+      "address": 536878464,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "launcher_tune.progress_counts",
-      "address": 536878460,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "launcher_tune.progress_output_raw",
-      "address": 536878464,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "launcher_tune.single_friction_raw",
       "address": 536878468,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "launcher_tune.friction_band_counts",
+      "name": "launcher_tune.progress_output_raw",
       "address": 536878472,
       "ext_type": "Float",
       "size": 4
@@ -231,86 +231,74 @@
       "size": 4
     },
     {
-      "name": "launcher_dial_angle_pid.kp",
+      "name": "launcher_dial_speed_pid.kp",
       "address": 536878640,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "launcher_dial_angle_pid.out",
-      "address": 536878704,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "launcher_dial_speed_pid.kp",
-      "address": 536878708,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
       "name": "launcher_dial_speed_pid.ki",
-      "address": 536878712,
+      "address": 536878644,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_speed_pid.integral_max",
-      "address": 536878720,
+      "address": 536878652,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_speed_pid.out_max",
-      "address": 536878724,
+      "address": 536878656,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_speed_pid.pout",
-      "address": 536878756,
+      "address": 536878688,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_speed_pid.iout",
-      "address": 536878760,
+      "address": 536878692,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_repeat_pid.kp",
-      "address": 536878776,
+      "address": 536878708,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_repeat_pid.ki",
-      "address": 536878780,
+      "address": 536878712,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_repeat_pid.integral_max",
-      "address": 536878788,
+      "address": 536878720,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_repeat_pid.out_max",
-      "address": 536878792,
+      "address": 536878724,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_repeat_pid.pout",
-      "address": 536878824,
+      "address": 536878756,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "launcher_dial_repeat_pid.iout",
-      "address": 536878828,
+      "address": 536878760,
       "ext_type": "Float",
       "size": 4
     },
@@ -902,14 +890,46 @@
                     "children": []
                   },
                   {
-                    "label": "single_max_speed_dps",
-                    "comment": "单发位置环速度上限 deg/s，0~7000，默认7000",
-                    "source_name": "launcher_tune.single_max_speed_dps",
+                    "label": "single_speed_dps",
+                    "comment": "单发巡航转速 deg/s，100~7000，默认3000；远处按此转速推进",
+                    "source_name": "launcher_tune.single_speed_dps",
                     "source_address": 536878436,
                     "expanded": true,
                     "variable": {
-                      "variable_name": "launcher_tune.single_max_speed_dps",
+                      "variable_name": "launcher_tune.single_speed_dps",
                       "variable_address": 536878436,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "single_decel_dps2",
+                    "comment": "单发减速度 deg/s²，1000~500000，默认40000；越大刹车越晚越猛",
+                    "source_name": "launcher_tune.single_decel_dps2",
+                    "source_address": 536878440,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "launcher_tune.single_decel_dps2",
+                      "variable_address": 536878440,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "single_min_speed_dps",
+                    "comment": "单发最低接近转速 deg/s，0~2000，默认300；收尾爬不动就加",
+                    "source_name": "launcher_tune.single_min_speed_dps",
+                    "source_address": 536878444,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "launcher_tune.single_min_speed_dps",
+                      "variable_address": 536878444,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -921,11 +941,11 @@
                     "label": "repeat_speed_dps",
                     "comment": "连发固定转速 deg/s，0~6000；0=按热量射频×360，调连发速度环时写固定值",
                     "source_name": "launcher_tune.repeat_speed_dps",
-                    "source_address": 536878440,
+                    "source_address": 536878448,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_tune.repeat_speed_dps",
-                      "variable_address": 536878440,
+                      "variable_address": 536878448,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -937,11 +957,11 @@
                     "label": "jam_current_raw",
                     "comment": "堵转路径1电流阈值 raw，100~2000，默认1500",
                     "source_name": "launcher_tune.jam_current_raw",
-                    "source_address": 536878444,
+                    "source_address": 536878452,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_tune.jam_current_raw",
-                      "variable_address": 536878444,
+                      "variable_address": 536878452,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -953,11 +973,11 @@
                     "label": "jam_speed_dps",
                     "comment": "堵转低速阈值 deg/s，0~500，默认10（两条路径共用）",
                     "source_name": "launcher_tune.jam_speed_dps",
-                    "source_address": 536878448,
+                    "source_address": 536878456,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_tune.jam_speed_dps",
-                      "variable_address": 536878448,
+                      "variable_address": 536878456,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -969,11 +989,11 @@
                     "label": "jam_confirm_ms",
                     "comment": "堵转路径1确认时长 ms，20~2000，默认200",
                     "source_name": "launcher_tune.jam_confirm_ms",
-                    "source_address": 536878452,
+                    "source_address": 536878460,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_tune.jam_confirm_ms",
-                      "variable_address": 536878452,
+                      "variable_address": 536878460,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -985,11 +1005,11 @@
                     "label": "progress_ms",
                     "comment": "堵转路径2观察窗 ms，50~2000，默认300",
                     "source_name": "launcher_tune.progress_ms",
-                    "source_address": 536878456,
+                    "source_address": 536878464,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_tune.progress_ms",
-                      "variable_address": 536878456,
+                      "variable_address": 536878464,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1001,11 +1021,11 @@
                     "label": "progress_counts",
                     "comment": "堵转路径2最小正向位移 count，默认100",
                     "source_name": "launcher_tune.progress_counts",
-                    "source_address": 536878460,
+                    "source_address": 536878468,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_tune.progress_counts",
-                      "variable_address": 536878460,
+                      "variable_address": 536878468,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1017,42 +1037,10 @@
                     "label": "progress_output_raw",
                     "comment": "堵转路径2满输出门限 raw，100~2000，默认1500",
                     "source_name": "launcher_tune.progress_output_raw",
-                    "source_address": 536878464,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "launcher_tune.progress_output_raw",
-                      "variable_address": 536878464,
-                      "variable_type": "Float",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "single_friction_raw",
-                    "comment": "单发静摩擦补偿 raw，0~800，默认0；只朝供弹方向、离目标远于生效距离时叠加",
-                    "source_name": "launcher_tune.single_friction_raw",
-                    "source_address": 536878468,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "launcher_tune.single_friction_raw",
-                      "variable_address": 536878468,
-                      "variable_type": "Float",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "friction_band_counts",
-                    "comment": "补偿生效距离 count，500~32768，默认1500；离目标小于此值或已越过目标即撤除补偿",
-                    "source_name": "launcher_tune.friction_band_counts",
                     "source_address": 536878472,
                     "expanded": true,
                     "variable": {
-                      "variable_name": "launcher_tune.friction_band_counts",
+                      "variable_name": "launcher_tune.progress_output_raw",
                       "variable_address": 536878472,
                       "variable_type": "Float",
                       "variable_size": 4,
@@ -1130,29 +1118,29 @@
             ]
           },
           {
-            "label": "03 单发 PID（写）",
-            "comment": "位置环输出速度目标→速度环输出电流；iout上限 = ki × integral_max",
+            "label": "03 单发速度环 PID（写）",
+            "comment": "速度目标由转速规划给出；iout上限 = ki × integral_max；遇阻时输出应能升到 out_max",
             "source_name": "",
             "source_address": 0,
             "expanded": true,
             "variable": null,
             "children": [
               {
-                "label": "launcher_dial_angle_pid",
+                "label": "launcher_dial_speed_pid",
                 "comment": "",
-                "source_name": "launcher_dial_angle_pid",
+                "source_name": "launcher_dial_speed_pid",
                 "source_address": 536878640,
                 "expanded": true,
                 "variable": null,
                 "children": [
                   {
                     "label": "kp",
-                    "comment": "单发位置环 kp，(deg/s)/count，默认0.08",
-                    "source_name": "launcher_dial_angle_pid.kp",
+                    "comment": "单发速度环 kp，raw/(deg/s)，默认0.35",
+                    "source_name": "launcher_dial_speed_pid.kp",
                     "source_address": 536878640,
                     "expanded": true,
                     "variable": {
-                      "variable_name": "launcher_dial_angle_pid.kp",
+                      "variable_name": "launcher_dial_speed_pid.kp",
                       "variable_address": 536878640,
                       "variable_type": "Float",
                       "variable_size": 4,
@@ -1162,56 +1150,14 @@
                     "children": []
                   },
                   {
-                    "label": "out",
-                    "comment": "位置环输出速度目标 deg/s",
-                    "source_name": "launcher_dial_angle_pid.out",
-                    "source_address": 536878704,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "launcher_dial_angle_pid.out",
-                      "variable_address": 536878704,
-                      "variable_type": "Float",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "label": "launcher_dial_speed_pid",
-                "comment": "",
-                "source_name": "launcher_dial_speed_pid",
-                "source_address": 536878708,
-                "expanded": true,
-                "variable": null,
-                "children": [
-                  {
-                    "label": "kp",
-                    "comment": "单发速度环 kp，raw/(deg/s)，默认0.1",
-                    "source_name": "launcher_dial_speed_pid.kp",
-                    "source_address": 536878708,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "launcher_dial_speed_pid.kp",
-                      "variable_address": 536878708,
-                      "variable_type": "Float",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
                     "label": "ki",
-                    "comment": "单发速度环 ki，默认0.05",
+                    "comment": "单发速度环 ki，默认0.01",
                     "source_name": "launcher_dial_speed_pid.ki",
-                    "source_address": 536878712,
+                    "source_address": 536878644,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_speed_pid.ki",
-                      "variable_address": 536878712,
+                      "variable_address": 536878644,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1221,13 +1167,13 @@
                   },
                   {
                     "label": "integral_max",
-                    "comment": "单发速度环误差累加上限，默认500；iout上限=ki×此值",
+                    "comment": "单发速度环误差累加上限，默认60000；iout上限=ki×此值=600",
                     "source_name": "launcher_dial_speed_pid.integral_max",
-                    "source_address": 536878720,
+                    "source_address": 536878652,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_speed_pid.integral_max",
-                      "variable_address": 536878720,
+                      "variable_address": 536878652,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1239,11 +1185,11 @@
                     "label": "out_max",
                     "comment": "单发速度环输出限幅 raw，默认1500",
                     "source_name": "launcher_dial_speed_pid.out_max",
-                    "source_address": 536878724,
+                    "source_address": 536878656,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_speed_pid.out_max",
-                      "variable_address": 536878724,
+                      "variable_address": 536878656,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1255,11 +1201,11 @@
                     "label": "pout",
                     "comment": "速度环比例输出 raw",
                     "source_name": "launcher_dial_speed_pid.pout",
-                    "source_address": 536878756,
+                    "source_address": 536878688,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_speed_pid.pout",
-                      "variable_address": 536878756,
+                      "variable_address": 536878688,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1271,11 +1217,11 @@
                     "label": "iout",
                     "comment": "速度环积分输出 raw",
                     "source_name": "launcher_dial_speed_pid.iout",
-                    "source_address": 536878760,
+                    "source_address": 536878692,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_speed_pid.iout",
-                      "variable_address": 536878760,
+                      "variable_address": 536878692,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1299,7 +1245,7 @@
                 "label": "launcher_dial_repeat_pid",
                 "comment": "",
                 "source_name": "launcher_dial_repeat_pid",
-                "source_address": 536878776,
+                "source_address": 536878708,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1307,11 +1253,11 @@
                     "label": "kp",
                     "comment": "连发速度环 kp，raw/(deg/s)，默认0.35",
                     "source_name": "launcher_dial_repeat_pid.kp",
-                    "source_address": 536878776,
+                    "source_address": 536878708,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_repeat_pid.kp",
-                      "variable_address": 536878776,
+                      "variable_address": 536878708,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1323,11 +1269,11 @@
                     "label": "ki",
                     "comment": "连发速度环 ki，默认0",
                     "source_name": "launcher_dial_repeat_pid.ki",
-                    "source_address": 536878780,
+                    "source_address": 536878712,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_repeat_pid.ki",
-                      "variable_address": 536878780,
+                      "variable_address": 536878712,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1339,11 +1285,11 @@
                     "label": "integral_max",
                     "comment": "连发误差累加上限，默认500；iout上限=ki×此值",
                     "source_name": "launcher_dial_repeat_pid.integral_max",
-                    "source_address": 536878788,
+                    "source_address": 536878720,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_repeat_pid.integral_max",
-                      "variable_address": 536878788,
+                      "variable_address": 536878720,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1355,11 +1301,11 @@
                     "label": "out_max",
                     "comment": "连发输出限幅 raw，默认1500（等于堵转阈值，力矩无余量）",
                     "source_name": "launcher_dial_repeat_pid.out_max",
-                    "source_address": 536878792,
+                    "source_address": 536878724,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_repeat_pid.out_max",
-                      "variable_address": 536878792,
+                      "variable_address": 536878724,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1371,11 +1317,11 @@
                     "label": "pout",
                     "comment": "连发比例输出 raw",
                     "source_name": "launcher_dial_repeat_pid.pout",
-                    "source_address": 536878824,
+                    "source_address": 536878756,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_repeat_pid.pout",
-                      "variable_address": 536878824,
+                      "variable_address": 536878756,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1387,11 +1333,11 @@
                     "label": "iout",
                     "comment": "连发积分输出 raw",
                     "source_name": "launcher_dial_repeat_pid.iout",
-                    "source_address": 536878828,
+                    "source_address": 536878760,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_dial_repeat_pid.iout",
-                      "variable_address": 536878828,
+                      "variable_address": 536878760,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,

@@ -1,0 +1,94 @@
+/* 主机检查：拨盘单发转速规划与格位取整（不依赖硬件）
+ * 编译运行：gcc -std=c99 -D__USE_MINGW_ANSI_STDIO=1 -Wall -Wextra -I../Application/ModuleLayer launcher_profile_check.c -lm && ./a.exe
+ */
+#include <math.h>
+#include <stdio.h>
+
+#include "launcher_profile.h"
+
+static int fails;
+
+#define CHECK(cond, ...) do { if (!(cond)) { fails++; printf("FAIL %s:%d ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
+
+static void check_speed(void)
+{
+    const float stop = 500.0f, cruise = 3000.0f, decel = 40000.0f, vmin = 300.0f;
+
+    /* 容差内输出0 */
+    CHECK(LauncherProfile_Speed(0.0f, stop, cruise, decel, vmin) == 0.0f, "zero");
+    CHECK(LauncherProfile_Speed(500.0f, stop, cruise, decel, vmin) == 0.0f, "edge+");
+    CHECK(LauncherProfile_Speed(-500.0f, stop, cruise, decel, vmin) == 0.0f, "edge-");
+
+    /* 远处为巡航转速，符号跟剩余距离 */
+    CHECK(LauncherProfile_Speed(65536.0f, stop, cruise, decel, vmin) == cruise, "cruise+");
+    CHECK(LauncherProfile_Speed(-65536.0f, stop, cruise, decel, vmin) == -cruise, "cruise-");
+
+    /* 刚出容差：501count 按减速度应为 sqrt(2*40000*2.752)=469.3，高于下限 */
+    {
+        float v = LauncherProfile_Speed(501.0f, stop, cruise, decel, vmin);
+        CHECK(fabsf(v - 469.3f) < 1.0f, "near v=%f", v);
+    }
+    /* 容差更小时，近处被最低接近转速托住：101count -> 210.8 < 300 */
+    CHECK(LauncherProfile_Speed(101.0f, 100.0f, cruise, decel, vmin) == vmin, "vmin+");
+    CHECK(LauncherProfile_Speed(-101.0f, 100.0f, cruise, decel, vmin) == -vmin, "vmin-");
+
+    /* 减速段 v = sqrt(2*a*d)：d=10度(1820.4count) -> sqrt(800000)=894.4 */
+    {
+        float v = LauncherProfile_Speed(10.0f * 65536.0f / 360.0f, stop, cruise, decel, vmin);
+        CHECK(fabsf(v - 894.43f) < 1.0f, "decel v=%f", v);
+    }
+
+    /* 单调：剩余越大速度不减 */
+    {
+        float last = 0.0f;
+        for (int d = 501; d < 70000; d += 97)
+        {
+            float v = LauncherProfile_Speed((float)d, stop, cruise, decel, vmin);
+            CHECK(v >= last, "monotonic d=%d v=%f last=%f", d, v, last);
+            CHECK(v <= cruise && v >= vmin, "bound d=%d v=%f", d, v);
+            last = v;
+        }
+    }
+
+    /* 非法参数不出 NaN、不反向 */
+    {
+        float v = LauncherProfile_Speed(30000.0f, stop, cruise, 0.0f, vmin);
+        CHECK(v == vmin, "decel0 v=%f", v);
+        v = LauncherProfile_Speed(30000.0f, stop, 0.0f, decel, vmin);
+        CHECK(v == vmin, "cruise0 v=%f", v);
+        v = LauncherProfile_Speed(30000.0f, stop, cruise, decel, 5000.0f);
+        CHECK(v == cruise, "vmin>cruise v=%f", v);
+    }
+}
+
+static void check_next_cell(void)
+{
+    const int64_t cell = 65536;
+    const int dirs[2] = {1, -1};
+    const int64_t grids[3] = {0, 123456, -700000};
+    struct { int64_t off; int64_t cells; } cases[] = {
+        {0, 1}, {300, 1}, {-300, 1}, {65536 - 6890, 2}, {20000, 1},
+        {40000, 2}, {-16384, 1}, {-40000, 0}, {65536 * 5 + 10, 6},
+    };
+
+    for (int di = 0; di < 2; ++di)
+        for (int gi = 0; gi < 3; ++gi)
+            for (unsigned ci = 0; ci < sizeof(cases) / sizeof(cases[0]); ++ci)
+            {
+                int64_t angle = grids[gi] + dirs[di] * cases[ci].off;
+                int64_t t = LauncherProfile_NextCell(angle, grids[gi], dirs[di], cell);
+                int64_t k = dirs[di] * (t - grids[gi]) / cell;
+                CHECK(k == cases[ci].cells && ((t - grids[gi]) % cell) == 0,
+                      "dir=%d grid=%lld off=%lld -> cells %lld want %lld",
+                      dirs[di], (long long)grids[gi], (long long)cases[ci].off,
+                      (long long)k, (long long)cases[ci].cells);
+            }
+}
+
+int main(void)
+{
+    check_speed();
+    check_next_cell();
+    if (fails == 0) printf("launcher_profile_check: all passed\n");
+    return fails == 0 ? 0 : 1;
+}

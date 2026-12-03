@@ -52,16 +52,14 @@
 #define LAUNCHER_INPUT_TIMEOUT_MS         50u // 发射控制帧上限，ms
 #define LAUNCHER_SINGLE_JAM_LIMIT          2u // 单发堵转锁定，次
 
-/* 单发位置控制 */
-#define LAUNCHER_DIAL_ANGLE_KP            0.08f // 位置增益，(deg/s)/count
-#define LAUNCHER_DIAL_ANGLE_KI            0.0f // 积分增益，速度/累积误差
-#define LAUNCHER_DIAL_ANGLE_KD            0.0f // 微分增益，速度/误差差值
-#define LAUNCHER_DIAL_ANGLE_INTEGRAL_MAX  0.0f // 位置积分上限，count
-#define LAUNCHER_DIAL_ANGLE_DEADBAND      0.0f // 单发位置死区，count
-#define LAUNCHER_DIAL_SPEED_KP            0.1f // 速度增益，原始量/(deg/s)
-#define LAUNCHER_DIAL_SPEED_KI            0.05f // 积分增益，原始量/累积误差
+/* 单发/反退：按剩余距离规划转速 v=min(巡航, sqrt(2*减速度*剩余角))，速度环出力矩 */
+#define LAUNCHER_DIAL_SINGLE_SPEED_DPS     3000.0f // 巡航转速，deg/s；重构初值，待实调
+#define LAUNCHER_DIAL_SINGLE_DECEL_DPS2    40000.0f // 减速度，deg/s^2；刹车距离约0.3格，待实调
+#define LAUNCHER_DIAL_SINGLE_MIN_SPEED_DPS 300.0f // 最低接近转速，deg/s；防收尾爬不动，待实调
+#define LAUNCHER_DIAL_SPEED_KP            0.35f // 速度增益，原始量/(deg/s)；参照连发，待实调
+#define LAUNCHER_DIAL_SPEED_KI            0.01f // 积分增益，原始量/累积误差；待实调
 #define LAUNCHER_DIAL_SPEED_KD            0.0f // 微分增益，原始量/误差差值
-#define LAUNCHER_DIAL_SPEED_INTEGRAL_MAX  500.0f // 速度积分上限，deg/s
+#define LAUNCHER_DIAL_SPEED_INTEGRAL_MAX  60000.0f // 速度积分上限；iout上限=KI*此值=600raw
 #define LAUNCHER_DIAL_SPEED_OUT_MAX       1500.0f // 单发电流限幅，原始量
 
 /* 待发独立阻尼 */
@@ -83,14 +81,12 @@
 #define LAUNCHER_DIAL_OUTPUT_SIGN         1.0f // 电流输出极性，正负1
 #define LAUNCHER_DIAL_DIRECTION           1.0f // 供弹旋向，正负1
 #define LAUNCHER_DIAL_CURRENT_LIMIT       2000.0f // 拨盘电流限幅，原始量
-#define LAUNCHER_DIAL_MAX_SPEED_DPS       7000u // 位置环速度限幅，deg/s
+#define LAUNCHER_DIAL_MAX_SPEED_DPS       7000u // 单发巡航与保持环速度上限，deg/s
 #define LAUNCHER_DIAL_ONE_SHOT_ANGLE      65536.0f // 每发电机位移，count
 #define LAUNCHER_DIAL_REVERSE_ANGLE       65536.0f // 堵转退让位移，count
 #define LAUNCHER_DIAL_SINGLE_REVERSE_ANGLE 16384.0f // 单发退让位移，count
 #define LAUNCHER_DIAL_STOP_ERROR          500.0f // 到位位置容差，count
 #define LAUNCHER_DIAL_SINGLE_TIMEOUT_MS   500u // 单发动作上限，ms
-#define LAUNCHER_DIAL_SINGLE_FRICTION_RAW 0.0f // 单发静摩擦补偿，raw；0关闭，待实调
-#define LAUNCHER_DIAL_SINGLE_FRICTION_BAND 1500.0f // 补偿生效距离，count；近目标撤除防抖，待实调
 #define LAUNCHER_DIAL_SINGLE_JAM_COUNTS   16384.0f // 单发超时进展下限，count；低于按堵转
 #define LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS 80u // 单发到位转速上限，deg/s；KT静止反馈抖±30~90，待实调
 #define LAUNCHER_DIAL_SINGLE_SETTLE_MS    20u // 单发到位连续确认，ms
