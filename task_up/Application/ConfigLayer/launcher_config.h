@@ -56,10 +56,10 @@
 #define LAUNCHER_DIAL_SINGLE_SPEED_DPS     3000.0f // 巡航转速，deg/s；重构初值，待实调
 #define LAUNCHER_DIAL_SINGLE_DECEL_DPS2    40000.0f // 减速度，deg/s^2；刹车距离约0.3格，待实调
 #define LAUNCHER_DIAL_SINGLE_MIN_SPEED_DPS 300.0f // 最低接近转速，deg/s；防收尾爬不动，待实调
-#define LAUNCHER_DIAL_SPEED_KP            0.35f // 速度增益，原始量/(deg/s)；参照连发，待实调
-#define LAUNCHER_DIAL_SPEED_KI            0.01f // 积分增益，原始量/累积误差；待实调
+#define LAUNCHER_DIAL_SPEED_KP            0.1f // 速度增益，原始量/(deg/s)；实调，0.35空拨盘约20Hz自激
+#define LAUNCHER_DIAL_SPEED_KI            0.001f // 积分增益，原始量/累积误差(每1ms累加)；实调，0.01时积分主导振荡
 #define LAUNCHER_DIAL_SPEED_KD            0.0f // 微分增益，原始量/误差差值
-#define LAUNCHER_DIAL_SPEED_INTEGRAL_MAX  60000.0f // 速度积分上限；iout上限=KI*此值=600raw
+#define LAUNCHER_DIAL_SPEED_INTEGRAL_MAX  600000.0f // 速度积分上限；iout上限=KI*此值=600raw，堵住约200ms涨满
 #define LAUNCHER_DIAL_SPEED_OUT_MAX       1500.0f // 单发电流限幅，原始量
 
 /* 待发独立阻尼 */
@@ -87,9 +87,11 @@
 #define LAUNCHER_DIAL_SINGLE_REVERSE_ANGLE 16384.0f // 单发退让位移，count
 #define LAUNCHER_DIAL_STOP_ERROR          500.0f // 到位位置容差，count
 #define LAUNCHER_DIAL_SINGLE_TIMEOUT_MS   500u // 单发动作上限，ms
-#define LAUNCHER_DIAL_SINGLE_JAM_COUNTS   16384.0f // 单发超时进展下限，count；低于按堵转
-#define LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS 80u // 单发到位转速上限，deg/s；KT静止反馈抖±30~90，待实调
-#define LAUNCHER_DIAL_SINGLE_SETTLE_MS    20u // 单发到位连续确认，ms
+#define LAUNCHER_DIAL_SINGLE_STALL_SPEED_DPS  100.0f // 单发卡滞转速上限，deg/s；超时时低于此值也按堵转
+#define LAUNCHER_DIAL_SINGLE_STALL_OUTPUT_RAW 800.0f // 单发卡滞电流指令下限，raw；须低于kp*v+iout上限(约900)
+#define LAUNCHER_DIAL_SINGLE_STALL_MS     150u // 单发卡滞连续确认，ms；实测卡住约100ms输出升到800
+#define LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS 500u // 单发到位转速上限，deg/s；实调，进容差即交保持环，免收尾来回找
+#define LAUNCHER_DIAL_SINGLE_SETTLE_MS    0u // 单发到位连续确认，ms；实调
 #define LAUNCHER_DIAL_REVERSE_TIMEOUT_MS  200u // 反向退让上限，ms
 
 /* 连发独立速度环 */

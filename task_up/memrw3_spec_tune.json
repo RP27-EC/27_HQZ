@@ -39,7 +39,7 @@
         },
         {
           "name": "launcher_tune.jam_path",
-          "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展 3单发超时且位移不足"
+          "comment": "最近堵转路径：1电流≥阈值且低速持续 2满输出窗口内无正向进展 3单发超时未到位且不动 4单发卡滞（低速+电流指令高持续）"
         },
         {
           "name": "launcher_tune.jam_state",
@@ -140,16 +140,24 @@
           "comment": "堵转路径2满输出门限 raw，100~2000，默认1500"
         },
         {
-          "name": "launcher_tune.single_jam_counts",
-          "comment": "单发超时判堵位移下限 count，默认16384（1/4格）；超时且位移低于此值→反退1/4格"
+          "name": "launcher_tune.single_stall_speed_dps",
+          "comment": "单发卡滞转速上限 deg/s，0~1000，默认100；超时时转速低于此值也按堵转"
+        },
+        {
+          "name": "launcher_tune.single_stall_output_raw",
+          "comment": "单发卡滞电流指令下限 raw，100~2000，默认800；须低于速度环可达输出（kp×v+iout上限，默认约900）"
+        },
+        {
+          "name": "launcher_tune.single_stall_ms",
+          "comment": "单发卡滞连续确认 ms，20~1000，默认150；判定后反退1/4格，连续2次卸力锁"
         },
         {
           "name": "launcher_tune.settle_speed_dps",
-          "comment": "单发到位转速上限 deg/s，5~500，默认80；KT静止反馈抖±30~90，太小会到位了还判超时"
+          "comment": "单发到位转速上限 deg/s，5~500，默认500（实调）；进容差即交保持环"
         },
         {
           "name": "launcher_tune.settle_ms",
-          "comment": "单发到位连续确认 ms，0~200，默认20"
+          "comment": "单发到位连续确认 ms，0~200，默认0（实调）"
         },
         {
           "name": "launcher_tune.par_clamped",
@@ -163,15 +171,15 @@
       "items": [
         {
           "name": "launcher_dial_speed_pid.kp",
-          "comment": "单发速度环 kp，raw/(deg/s)，默认0.35"
+          "comment": "单发速度环 kp，raw/(deg/s)，默认0.1（实调；0.35空拨盘自激）"
         },
         {
           "name": "launcher_dial_speed_pid.ki",
-          "comment": "单发速度环 ki，默认0.01"
+          "comment": "单发速度环 ki，每1ms累加误差，默认0.001（实调；0.01积分主导振荡）"
         },
         {
           "name": "launcher_dial_speed_pid.integral_max",
-          "comment": "单发速度环误差累加上限，默认60000；iout上限=ki×此值=600"
+          "comment": "单发速度环误差累加上限，默认600000；iout上限=ki×此值=600，堵住约200ms涨满"
         },
         {
           "name": "launcher_dial_speed_pid.out_max",

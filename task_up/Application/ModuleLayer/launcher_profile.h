@@ -49,4 +49,25 @@ LAUNCHER_PROFILE_INLINE int64_t LauncherProfile_NextCell(int64_t angle, int64_t 
     return grid + sign * (index + 1) * cell;
 }
 
+/* 单发卡滞判定：转速不高于 speed_max 且电流指令不低于 output_min，
+ * 连续 confirm_ms 返回1；条件中断即重新计时。since 为计时起点，ms。
+ * output_min 必须低于速度环实际可达输出（kp*v + ki*integral_max），否则永不触发 */
+LAUNCHER_PROFILE_INLINE uint8_t LauncherProfile_Stalled(uint8_t *active, uint32_t *since,
+                                                       uint32_t now, float speed_abs,
+                                                       float output_abs, float speed_max,
+                                                       float output_min, uint32_t confirm_ms)
+{
+    if ((speed_abs <= speed_max) && (output_abs >= output_min))
+    {
+        if (*active == 0u)
+        {
+            *active = 1u;
+            *since = now;
+        }
+        return ((uint32_t)(now - *since) >= confirm_ms) ? 1u : 0u;
+    }
+    *active = 0u;
+    return 0u;
+}
+
 #endif

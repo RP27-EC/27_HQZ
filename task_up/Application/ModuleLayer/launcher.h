@@ -214,7 +214,9 @@ typedef struct
     uint32_t progress_ms; // 路径2观察窗，ms
     float progress_counts; // 路径2最小位移，count
     float progress_output_raw; // 路径2满输出门限，raw
-    float single_jam_counts; // 单发超时判堵进展下限，count
+    float single_stall_speed_dps; // 单发卡滞转速上限，deg/s，超时判堵也用
+    float single_stall_output_raw; // 单发卡滞电流指令下限，raw
+    uint32_t single_stall_ms; // 单发卡滞连续确认，ms
     float settle_speed_dps; // 单发到位转速上限，deg/s，5~500
     uint32_t settle_ms; // 单发到位连续确认，ms，0~200
     uint32_t par_clamped; // 参数被截断次数，次
@@ -223,7 +225,7 @@ typedef struct
     float single_overshoot; // 上一发越过目标量，count
     float single_peak_dps; // 上一发峰值转速，deg/s
     float single_progress; // 上一发结束时正向位移，count
-    uint8_t jam_path; // 最近堵转路径，1电流2无进展3单发超时无进展
+    uint8_t jam_path; // 最近堵转路径，1电流2无进展3单发超时未到位且不动4单发卡滞
     uint8_t jam_state; // 堵转时拨盘阶段，0~9
     int16_t jam_speed; // 堵转时反馈转速，deg/s
     int16_t jam_current; // 堵转时反馈电流，raw

@@ -85,10 +85,56 @@ static void check_next_cell(void)
             }
 }
 
+static void check_stall(void)
+{
+    uint8_t active = 0u;
+    uint32_t since = 0u;
+    uint32_t t;
+    uint8_t hit = 0u;
+
+    /* 低速高输出持续150ms才触发 */
+    for (t = 1000u; t < 1149u; ++t)
+        CHECK(LauncherProfile_Stalled(&active, &since, t, 3.0f, 900.0f, 100.0f, 800.0f, 150u) == 0u,
+              "early t=%u", (unsigned)t);
+    CHECK(LauncherProfile_Stalled(&active, &since, 1150u, 3.0f, 900.0f, 100.0f, 800.0f, 150u) == 1u,
+          "fire at 150");
+
+    /* 中途转速回升或输出降下即重新计时 */
+    active = 0u;
+    for (t = 0u; t < 100u; ++t)
+        (void)LauncherProfile_Stalled(&active, &since, t, 0.0f, 900.0f, 100.0f, 800.0f, 150u);
+    CHECK(LauncherProfile_Stalled(&active, &since, 100u, 500.0f, 900.0f, 100.0f, 800.0f, 150u) == 0u,
+          "speed resets");
+    for (t = 101u; t < 250u; ++t)
+        hit |= LauncherProfile_Stalled(&active, &since, t, 0.0f, 900.0f, 100.0f, 800.0f, 150u);
+    CHECK(hit == 0u, "restarted window should not fire before 251");
+    CHECK(LauncherProfile_Stalled(&active, &since, 251u, 0.0f, 900.0f, 100.0f, 800.0f, 150u) == 1u,
+          "fire after restart");
+    CHECK(LauncherProfile_Stalled(&active, &since, 252u, 0.0f, 300.0f, 100.0f, 800.0f, 150u) == 0u &&
+          active == 0u, "low output clears");
+
+    /* 正常起步：速度很快升过门限，不触发 */
+    active = 0u;
+    hit = 0u;
+    for (t = 0u; t < 500u; ++t)
+    {
+        float sp = (t < 20u) ? (float)t * 150.0f : 3000.0f;
+        hit |= LauncherProfile_Stalled(&active, &since, t, sp, 330.0f, 100.0f, 800.0f, 150u);
+    }
+    CHECK(hit == 0u, "normal run fired");
+
+    /* tick 回绕 */
+    active = 0u;
+    (void)LauncherProfile_Stalled(&active, &since, 0xFFFFFFF0u, 0.0f, 900.0f, 100.0f, 800.0f, 150u);
+    CHECK(LauncherProfile_Stalled(&active, &since, 0x00000086u, 0.0f, 900.0f, 100.0f, 800.0f, 150u) == 1u,
+          "wrap");
+}
+
 int main(void)
 {
     check_speed();
     check_next_cell();
+    check_stall();
     if (fails == 0) printf("launcher_profile_check: all passed\n");
     return fails == 0 ? 0 : 1;
 }
