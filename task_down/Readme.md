@@ -6,6 +6,8 @@
 
 下板处理遥控器/键鼠输入、四轮底盘、裁判系统数据、底盘功率预算及板间 CAN 调度。Keil Target 为 `DM-MC02`。
 
+CLion 的 CMake/GCC 迁移尚未完成；旧 Keil 构建包装已停用，状态见 [妙板 CLion 配置](docs/clion-debug.md)。
+
 ## Architecture 与启动
 
 ```mermaid

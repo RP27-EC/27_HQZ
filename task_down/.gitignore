@@ -41,3 +41,5 @@ Release/
 *~
 .vscode/
 .idea/
+# CLion board tools: local state and logs
+.miaoboard/
