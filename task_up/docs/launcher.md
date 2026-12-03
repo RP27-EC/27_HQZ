@@ -65,9 +65,9 @@
 | `LAUNCHER_DIAL_START_TIMEOUT_MS / SINGLE_TIMEOUT_MS` | 50 / 500 | 启动等待 / 单发时限 ms |
 | `LAUNCHER_DIAL_REPEAT_SPEED_DPS` | 6000 | 连发机械速度上限 deg/s，另受热量限制 |
 | `LAUNCHER_DIAL_SPEED_OUT_MAX / REPEAT_OUT_MAX` | 1500 / 1500 | 单发/连发电流原始量限幅 |
-| `LAUNCHER_DIAL_REPEAT_KP / KI / INTEGRAL_MAX` | 0.1 / 0.001 / 600000 | 连发速度环，取单发实调值，待连发实调；0.35 单发空拨盘自激 |
-| `LAUNCHER_DIAL_REPEAT_ACCEL_DPS2` | 40000 | 连发速度目标斜坡 deg/s²，在线 repeat_accel_dps2，0 不限 |
-| `LAUNCHER_DIAL_REPEAT_STALL_SPEED_DPS / OUTPUT_RAW / MS` | 200 / 800 / 150 | 连发卡滞：转速≤、电流指令≥，连续 ms，jam_path=5，待实调 |
+| `LAUNCHER_DIAL_REPEAT_KP / KI / INTEGRAL_MAX` | 0.1 / 0.001 / 600000 | 连发速度环实调，带弹5400 dps均值跟踪<1%；0.35 单发空拨盘自激；实测拨盘反馈电流封顶约1000 raw，加大积分上限推不动卡弹 |
+| `LAUNCHER_DIAL_REPEAT_ACCEL_DPS2` | 20000 | 连发速度目标斜坡 deg/s²（实调，起步超调约13%），在线 repeat_accel_dps2，0 不限 |
+| `LAUNCHER_DIAL_REPEAT_STALL_SPEED_DPS / OUTPUT_RAW / MS` | 200 / 800 / 150 | 连发卡滞：转速≤、电流指令≥，连续 ms，jam_path=5；实测19次判堵均为真卡死。路径1/2门限1500高于反馈封顶约1000，连发实际只靠此路径 |
 | `LAUNCHER_DIAL_REPEAT_STOP_TIMEOUT_MS` | 400 | 松手停格位上限 ms，超时原地保持 |
 | `LAUNCHER_DIAL_CURRENT_LIMIT` | 2000 | 总电流原始量限幅，不是 A |
 | `LAUNCHER_DIAL_BRAKE_KP / BRAKE_TIMEOUT_MS` | 0.1 / 120 | 制动增益 / ms |

@@ -96,13 +96,13 @@
 
 /* 连发独立速度环 */
 #define LAUNCHER_DIAL_REPEAT_SPEED_DPS    6000u // 连发机械速度上限，deg/s
-#define LAUNCHER_DIAL_REPEAT_KP           0.1f // 速度增益，原始量/(deg/s)；取单发实调值，待连发实调；0.35单发空拨盘自激
-#define LAUNCHER_DIAL_REPEAT_KI           0.001f // 积分增益，每1ms累加误差；取单发实调值，待连发实调
+#define LAUNCHER_DIAL_REPEAT_KP           0.1f // 速度增益，原始量/(deg/s)；实调，带弹5400dps均值误差<1%；0.35单发空拨盘自激
+#define LAUNCHER_DIAL_REPEAT_KI           0.001f // 积分增益，每1ms累加误差；实调
 #define LAUNCHER_DIAL_REPEAT_KD           0.0f // 微分增益，原始量/误差差值
-#define LAUNCHER_DIAL_REPEAT_INTEGRAL_MAX 600000.0f // 连发误差累加上限；iout上限=ki×此值=600
+#define LAUNCHER_DIAL_REPEAT_INTEGRAL_MAX 600000.0f // 连发误差累加上限；iout上限=ki×此值=600；实测拨盘反馈电流封顶约1000raw，加到800000推不动卡弹只多发热
 #define LAUNCHER_DIAL_REPEAT_OUT_MAX      1500.0f // 连发电流限幅，原始量
-#define LAUNCHER_DIAL_REPEAT_ACCEL_DPS2   40000.0f // 连发速度目标斜坡，deg/s^2；0~5400约135ms，待实调
-#define LAUNCHER_DIAL_REPEAT_STALL_SPEED_DPS 200.0f // 连发卡滞转速上限，deg/s；待实调
+#define LAUNCHER_DIAL_REPEAT_ACCEL_DPS2   20000.0f // 连发速度目标斜坡，deg/s^2；实调，40000起步冲到+25%，20000约+13%
+#define LAUNCHER_DIAL_REPEAT_STALL_SPEED_DPS 200.0f // 连发卡滞转速上限，deg/s；实测19次判堵均为真卡死，无误判
 #define LAUNCHER_DIAL_REPEAT_STALL_OUTPUT_RAW 800.0f // 连发卡滞电流指令下限，raw；须低于kp*v+iout上限
 #define LAUNCHER_DIAL_REPEAT_STALL_MS     150u // 连发卡滞连续确认，ms；判定后反退一格重推
 #define LAUNCHER_DIAL_REPEAT_STOP_TIMEOUT_MS 400u // 松手停格位上限，ms；超时原地保持

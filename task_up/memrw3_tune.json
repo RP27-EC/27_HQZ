@@ -997,7 +997,7 @@
                   },
                   {
                     "label": "repeat_accel_dps2",
-                    "comment": "连发速度目标斜坡 deg/s²，0~500000，默认40000；0不限，起步电流冲击大就减",
+                    "comment": "连发速度目标斜坡 deg/s²，0~500000，默认20000（实调）；0不限，起步超调大就减",
                     "source_name": "launcher_tune.repeat_accel_dps2",
                     "source_address": 536878484,
                     "expanded": true,
@@ -1405,7 +1405,7 @@
                 "children": [
                   {
                     "label": "kp",
-                    "comment": "连发速度环 kp，raw/(deg/s)，默认0.1（取单发实调值，待连发实调）",
+                    "comment": "连发速度环 kp，raw/(deg/s)，默认0.1（实调）",
                     "source_name": "launcher_dial_repeat_pid.kp",
                     "source_address": 536878764,
                     "expanded": true,
@@ -1437,7 +1437,7 @@
                   },
                   {
                     "label": "integral_max",
-                    "comment": "连发误差累加上限，默认600000；iout上限=ki×此值=600",
+                    "comment": "连发误差累加上限，默认600000；iout上限=ki×此值=600；反馈电流封顶约1000，再加无用",
                     "source_name": "launcher_dial_repeat_pid.integral_max",
                     "source_address": 536878776,
                     "expanded": true,
