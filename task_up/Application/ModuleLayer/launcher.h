@@ -200,6 +200,34 @@ typedef struct
 
 extern launcher_protection_t launcher_protection;
 
+/* 拨盘在线调参：参数默认取宏，每周期截断到合法范围；上电恢复默认 */
+typedef struct
+{
+    float current_limit_raw; // 拨盘电流总限幅，raw，0~2000
+    float single_max_speed_dps; // 单发位置环速度上限，deg/s
+    float repeat_speed_dps; // 连发固定转速，0跟热量射频，deg/s
+    float jam_current_raw; // 堵转电流阈值，raw
+    float jam_speed_dps; // 堵转低速阈值，deg/s
+    uint32_t jam_confirm_ms; // 路径1确认时长，ms
+    uint32_t progress_ms; // 路径2观察窗，ms
+    float progress_counts; // 路径2最小位移，count
+    float progress_output_raw; // 路径2满输出门限，raw
+    uint32_t par_clamped; // 参数被截断次数，次
+
+    uint32_t single_ms; // 上一发起步到到位，ms
+    float single_overshoot; // 上一发越过目标量，count
+    float single_peak_dps; // 上一发峰值转速，deg/s
+    uint8_t jam_path; // 最近堵转路径，1电流2无进展
+    uint8_t jam_state; // 堵转时拨盘阶段，0~9
+    int16_t jam_speed; // 堵转时反馈转速，deg/s
+    int16_t jam_current; // 堵转时反馈电流，raw
+    int16_t jam_output; // 堵转时电流指令，raw
+    uint32_t jam_events; // 堵转判定累计，次
+    uint32_t jam_tick; // 最近堵转时刻，ms
+} launcher_tune_t;
+
+extern launcher_tune_t launcher_tune;
+
 void Launcher_Init(void);
 void Launcher_Work(void);
 

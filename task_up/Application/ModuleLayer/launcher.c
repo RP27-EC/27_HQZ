@@ -71,6 +71,9 @@ typedef struct
 static launcher_click_runtime_t launcher_click;
 
 launcher_protection_t launcher_protection;
+launcher_tune_t launcher_tune;
+static float launcher_tune_overshoot; // 本发越过目标量，count
+static float launcher_tune_peak; // 本发峰值转速，deg/s
 
 typedef struct
 {
@@ -100,6 +103,8 @@ typedef struct
     uint8_t verify_tracking; // 正转窗口有效，0/1
     uint8_t event; // 本拍连发堵转，0/1
     uint8_t single_reverse; // 单发反退标记，0/1
+    int32_t resume_angle; // 反退结束时角度，count
+    uint8_t resume_valid; // 反退起点有效，0/1
 } launcher_jam_runtime_t;
 
 static launcher_jam_runtime_t launcher_jam;
@@ -813,6 +818,79 @@ static int64_t Launcher_AbsInt64(int64_t value)
     return (value < 0) ? -value : value;
 }
 
+/* 调参参数恢复宏默认值 */
+static void Launcher_TuneDefault(void)
+{
+    memset(&launcher_tune, 0, sizeof(launcher_tune));
+    launcher_tune.current_limit_raw = LAUNCHER_DIAL_CURRENT_LIMIT;
+    launcher_tune.single_max_speed_dps = (float)LAUNCHER_DIAL_MAX_SPEED_DPS;
+    launcher_tune.repeat_speed_dps = 0.0f;
+    launcher_tune.jam_current_raw = (float)LAUNCHER_DIAL_JAM_CURRENT_RAW;
+    launcher_tune.jam_speed_dps = (float)LAUNCHER_DIAL_JAM_SPEED_DPS;
+    launcher_tune.jam_confirm_ms = LAUNCHER_PROTECT_CONFIRM_MS;
+    launcher_tune.progress_ms = LAUNCHER_PROTECT_PROGRESS_MS;
+    launcher_tune.progress_counts = LAUNCHER_PROTECT_PROGRESS_COUNTS;
+    launcher_tune.progress_output_raw = LAUNCHER_PROTECT_OUTPUT_RAW;
+}
+
+static float Launcher_TuneClampF(float value, float min, float max)
+{
+    if ((value != value) || (value < min) || (value > max))
+    {
+        launcher_tune.par_clamped++;
+        return (value > max) ? max : min;
+    }
+    return value;
+}
+
+static uint32_t Launcher_TuneClampU(uint32_t value, uint32_t min, uint32_t max)
+{
+    if ((value < min) || (value > max))
+    {
+        launcher_tune.par_clamped++;
+        return (value > max) ? max : min;
+    }
+    return value;
+}
+
+/* 每周期截断在线参数，越界写回边界 */
+static void Launcher_TuneClamp(void)
+{
+    launcher_tune.current_limit_raw =
+        Launcher_TuneClampF(launcher_tune.current_limit_raw, 0.0f, 2000.0f);
+    launcher_tune.single_max_speed_dps =
+        Launcher_TuneClampF(launcher_tune.single_max_speed_dps, 0.0f,
+                            (float)LAUNCHER_DIAL_MAX_SPEED_DPS);
+    launcher_tune.repeat_speed_dps =
+        Launcher_TuneClampF(launcher_tune.repeat_speed_dps, 0.0f,
+                            (float)LAUNCHER_DIAL_REPEAT_SPEED_DPS);
+    launcher_tune.jam_current_raw =
+        Launcher_TuneClampF(launcher_tune.jam_current_raw, 100.0f, 2000.0f);
+    launcher_tune.jam_speed_dps =
+        Launcher_TuneClampF(launcher_tune.jam_speed_dps, 0.0f, 500.0f);
+    launcher_tune.jam_confirm_ms =
+        Launcher_TuneClampU(launcher_tune.jam_confirm_ms, 20u, 2000u);
+    launcher_tune.progress_ms =
+        Launcher_TuneClampU(launcher_tune.progress_ms, 50u, 2000u);
+    launcher_tune.progress_counts =
+        Launcher_TuneClampF(launcher_tune.progress_counts, 0.0f, 65536.0f);
+    launcher_tune.progress_output_raw =
+        Launcher_TuneClampF(launcher_tune.progress_output_raw, 100.0f, 2000.0f);
+}
+
+/* 记录堵转判定瞬间的快照 */
+static void Launcher_TuneJamRecord(uint8_t path, const KT_motor_rx_info_t *feedback,
+                                   uint32_t now)
+{
+    launcher_tune.jam_path = path;
+    launcher_tune.jam_state = (uint8_t)launcher_dial.state;
+    launcher_tune.jam_speed = feedback->speed;
+    launcher_tune.jam_current = feedback->current;
+    launcher_tune.jam_output = launcher_dial.output_current_raw;
+    launcher_tune.jam_events++;
+    launcher_tune.jam_tick = now;
+}
+
 /* 判断拨盘是否到达目标容差 */
 static uint8_t Launcher_DialAtTarget(int64_t target)
 {
@@ -889,8 +967,8 @@ static void Launcher_DialPositionControl(int64_t target)
     single_pid_ctrl(&launcher_dial_angle_pid);
 
     speed_target = constrain(launcher_dial_angle_pid.out, /* 限制速度目标 */
-                             -(float)LAUNCHER_DIAL_MAX_SPEED_DPS,
-                             (float)LAUNCHER_DIAL_MAX_SPEED_DPS);
+                             -launcher_tune.single_max_speed_dps,
+                             launcher_tune.single_max_speed_dps);
     launcher_dial.speed_target_dps = speed_target;
 
     launcher_dial_speed_pid.target = speed_target; /* 速度目标 */
@@ -903,8 +981,8 @@ static void Launcher_DialPositionControl(int64_t target)
 
     current_output = (int16_t)constrain( /* 电流输出限幅 */
         LAUNCHER_DIAL_OUTPUT_SIGN * launcher_dial_speed_pid.out,
-        -LAUNCHER_DIAL_CURRENT_LIMIT,
-        LAUNCHER_DIAL_CURRENT_LIMIT);
+        -launcher_tune.current_limit_raw,
+        launcher_tune.current_limit_raw);
     Launcher_DialApplyTorque(current_output);
 }
 
@@ -923,6 +1001,11 @@ static void Launcher_DialSpeedControl(void)
     launcher_dial_repeat_pid.target = /* 连发目标速度 */
         LAUNCHER_DIAL_DIRECTION * launcher_heat.target_rate *
         (LAUNCHER_DIAL_ONE_SHOT_ANGLE * 360.0f / 65536.0f);
+    /* 调参：固定转速仅在热量允许连发时替代射频换算 */
+    if ((launcher_tune.repeat_speed_dps > 0.0f) && (launcher_heat.target_rate > 0.0f))
+    {
+        launcher_dial_repeat_pid.target = LAUNCHER_DIAL_DIRECTION * launcher_tune.repeat_speed_dps;
+    }
     launcher_dial.speed_target_dps = launcher_dial_repeat_pid.target;
     launcher_dial_repeat_pid.measure =
         LAUNCHER_DIAL_SPEED_SIGN *
@@ -933,8 +1016,8 @@ static void Launcher_DialSpeedControl(void)
 
     current_output = (int16_t)constrain( /* 连发电流限幅 */
         LAUNCHER_DIAL_OUTPUT_SIGN * launcher_dial_repeat_pid.out,
-        -LAUNCHER_DIAL_CURRENT_LIMIT,
-        LAUNCHER_DIAL_CURRENT_LIMIT);
+        -launcher_tune.current_limit_raw,
+        launcher_tune.current_limit_raw);
     Launcher_DialApplyTorque(current_output);
 }
 
@@ -962,8 +1045,8 @@ static void Launcher_DialBrakeControl(void)
 
     current_output = (int16_t)constrain(
         LAUNCHER_DIAL_OUTPUT_SIGN * launcher_dial_brake_pid.out,
-        -LAUNCHER_DIAL_CURRENT_LIMIT,
-        LAUNCHER_DIAL_CURRENT_LIMIT);
+        -launcher_tune.current_limit_raw,
+        launcher_tune.current_limit_raw);
     Launcher_DialApplyTorque(current_output);
 }
 
@@ -1043,7 +1126,7 @@ static void Launcher_DialHoldControl(void)
     single_pid_ctrl(&launcher_dial_hold_speed_pid);
     current_output = (int16_t)constrain(
         LAUNCHER_DIAL_OUTPUT_SIGN * launcher_dial_hold_speed_pid.out,
-        -LAUNCHER_DIAL_CURRENT_LIMIT, LAUNCHER_DIAL_CURRENT_LIMIT);
+        -launcher_tune.current_limit_raw, launcher_tune.current_limit_raw);
     if ((fabsf(launcher_dial_hold_angle_pid.err) > 0.0f) ||
         (fabsf(launcher_dial_hold_speed_pid.measure) >
          (float)LAUNCHER_DIAL_SETTLE_SPEED_DPS))
@@ -1214,6 +1297,12 @@ static void Launcher_DialJamReverse(uint32_t now, uint8_t single)
     launcher_jam.event = 0u;
     launcher_jam.verify_tracking = 0u;
     launcher_jam.single_reverse = single;
+    if (single == 0u)
+    {
+        /* 以卡住点为基准：之后越过它一格才算排除 */
+        launcher_jam.resume_angle = (int32_t)angle;
+        launcher_jam.resume_valid = 1u;
+    }
     launcher_safety.jam_ms = 0u;
     launcher_safety.dial_moving = 0u;
     Launcher_DialClearPid();
@@ -1253,7 +1342,7 @@ static void Launcher_DialJamResetUpdate(uint32_t now, uint8_t vehicle_on)
          ((now - launcher_click.lock_tick) < LAUNCHER_PROTECT_COOLDOWN_MS))) return;
     if ((Launcher_DialOnline() == 0u) ||
         ((dail_motor.KT_motor_info.rx_info.errorState & 0x09u) != 0u) ||
-        (fabsf((float)dail_motor.KT_motor_info.rx_info.current) >= LAUNCHER_DIAL_JAM_CURRENT_RAW)) return;
+        (fabsf((float)dail_motor.KT_motor_info.rx_info.current) >= launcher_tune.jam_current_raw)) return;
     launcher_click.recover = 0u;
     launcher_click.mid_pending = 0u;
     launcher_click.single_failures = 0u;
@@ -1267,6 +1356,33 @@ static void Launcher_DialJamResetUpdate(uint32_t now, uint8_t vehicle_on)
         launcher_dial.state = LAUNCHER_SLEEP;
         launcher_safety.run_tick = now - LAUNCHER_RECOVER_RETRY_MS;
         launcher_dial.reject_reason = LAUNCHER_DIAL_REJECT_NONE;
+    }
+}
+
+/* 反退后正向走够一格，视为卡弹已排除，清零连发堵转次数（跨多次连发也有效） */
+static void Launcher_DialJamProgressClear(void)
+{
+    uint32_t raw_delta;
+    int64_t progress;
+    if ((launcher_dial.jam_attempts == 0u) || (launcher_jam.resume_valid == 0u) ||
+        (launcher_dial.jam_locked != 0u))
+    {
+        if (launcher_dial.jam_attempts == 0u) launcher_jam.resume_valid = 0u;
+        return;
+    }
+    raw_delta = (uint32_t)Launcher_DialAngle() - (uint32_t)launcher_jam.resume_angle;
+    progress = (raw_delta <= 0x7FFFFFFFu) ? (int64_t)raw_delta :
+               (int64_t)raw_delta - 4294967296LL;
+    if (LAUNCHER_DIAL_DIRECTION < 0.0f) progress = -progress;
+    if (progress >= (int64_t)LAUNCHER_DIAL_ONE_SHOT_ANGLE)
+    {
+        launcher_dial.jam_attempts = 0u;
+        launcher_jam.resume_valid = 0u;
+        if (launcher_dial.jam_phase == LAUNCHER_JAM_VERIFY)
+        {
+            launcher_dial.jam_phase = LAUNCHER_JAM_IDLE;
+            launcher_jam.verify_tracking = 0u;
+        }
     }
 }
 
@@ -1290,7 +1406,7 @@ static void Launcher_DialJamVerify(uint32_t now)
     __set_PRIMASK(irq);
     if ((Launcher_DialOnline() == 0u) ||
         ((float)feedback.speed * LAUNCHER_DIAL_SPEED_SIGN * LAUNCHER_DIAL_DIRECTION <=
-         (float)LAUNCHER_DIAL_JAM_SPEED_DPS))
+         launcher_tune.jam_speed_dps))
     {
         launcher_jam.verify_tracking = 0u;
         return;
@@ -1378,7 +1494,7 @@ static void Launcher_ProtectionUpdate(uint32_t now, uint8_t vehicle_on, uint8_t 
              ((launcher_shoot.ctrl_source == 0u) && (shoot_level != 0u) &&
               (launcher.last_shoot_level == 0u))) &&
             ((now - launcher_protection.fault_tick) >= LAUNCHER_PROTECT_COOLDOWN_MS) &&
-            (fabsf((float)feedback.current) < LAUNCHER_DIAL_JAM_CURRENT_RAW) &&
+            (fabsf((float)feedback.current) < launcher_tune.jam_current_raw) &&
             (fabsf((float)rm_motor[SHOOT_FRIC_L].rx_info->torque_current_raw) < LAUNCHER_PROTECT_FRIC_CURRENT_RAW) &&
             (fabsf((float)rm_motor[SHOOT_FRIC_R].rx_info->torque_current_raw) < LAUNCHER_PROTECT_FRIC_CURRENT_RAW) &&
             ((feedback.errorState & 0x09u) == 0u))
@@ -1428,29 +1544,37 @@ static void Launcher_ProtectionUpdate(uint32_t now, uint8_t vehicle_on, uint8_t 
     if ((fresh != 0u) && (moving != 0u) &&
         ((now - launcher_safety.dial_start_tick) >= LAUNCHER_PROTECT_START_MS))
     {
-        uint8_t low = (fabsf((float)feedback.speed) <= LAUNCHER_DIAL_JAM_SPEED_DPS);
-        if ((low != 0u) && (fabsf((float)feedback.current) >= LAUNCHER_DIAL_JAM_CURRENT_RAW))
+        uint8_t low = (fabsf((float)feedback.speed) <= launcher_tune.jam_speed_dps);
+        if ((low != 0u) && (fabsf((float)feedback.current) >= launcher_tune.jam_current_raw))
             launcher_safety.jam_ms += dt;
         else launcher_safety.jam_ms = 0u;
-        if (launcher_safety.jam_ms >= LAUNCHER_PROTECT_CONFIRM_MS)
+        if (launcher_safety.jam_ms >= launcher_tune.jam_confirm_ms)
         {
+            if ((launcher_safety.jam_ms - dt) < launcher_tune.jam_confirm_ms)
+                Launcher_TuneJamRecord(1u, &feedback, now);
             Launcher_DialJamDetected(now, shoot_level);
             if ((launcher.fault != 0u) || (launcher_dial.jam_locked != 0u) ||
                 (launcher_dial.state == LAUNCHER_STOPPING) ||
                 (launcher_dial.state == LAUNCHER_REVERSE)) return;
         }
-        if (fabsf((float)launcher_dial.output_current_raw) < LAUNCHER_PROTECT_OUTPUT_RAW)
+        if (fabsf((float)launcher_dial.output_current_raw) < launcher_tune.progress_output_raw)
         {
             launcher_safety.progress_tick = now;
             launcher_safety.progress_angle = feedback.encoder_sum;
         }
-        else if ((now - launcher_safety.progress_tick) >= LAUNCHER_PROTECT_PROGRESS_MS)
+        else if ((now - launcher_safety.progress_tick) >= launcher_tune.progress_ms)
         {
-            float progress = fabsf((float)((int64_t)feedback.encoder_sum - launcher_safety.progress_angle));
+            /* 只计供弹方向位移，倒转不算进展；模减兼容累计回绕 */
+            uint32_t raw_delta = (uint32_t)feedback.encoder_sum -
+                                 (uint32_t)launcher_safety.progress_angle;
+            float progress = (raw_delta <= 0x7FFFFFFFu) ? (float)raw_delta :
+                             (float)((int64_t)raw_delta - 4294967296LL);
+            if ((LAUNCHER_DIAL_ANGLE_SIGN * LAUNCHER_DIAL_DIRECTION) < 0.0f) progress = -progress;
             launcher_safety.progress_tick = now;
             launcher_safety.progress_angle = feedback.encoder_sum;
-            if ((low != 0u) && (progress < LAUNCHER_PROTECT_PROGRESS_COUNTS))
+            if ((low != 0u) && (progress < launcher_tune.progress_counts))
             {
+                Launcher_TuneJamRecord(2u, &feedback, now);
                 Launcher_DialJamDetected(now, shoot_level);
                 if ((launcher.fault != 0u) || (launcher_dial.jam_locked != 0u) ||
                     (launcher_dial.state == LAUNCHER_STOPPING) ||
@@ -1708,6 +1832,8 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
         launcher.jam_tick = 0u;
         Launcher_DialClearPid();
         Launcher_SpeedStart(now);
+        launcher_tune_overshoot = 0.0f;
+        launcher_tune_peak = 0.0f;
     }
 
     continuous = ((continuous != 0u) &&
@@ -1718,6 +1844,7 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
     {
         Launcher_DialEnterBrake(now);
     }
+    Launcher_DialJamProgressClear();
     if ((launcher_jam.event != 0u) && (continuous != 0u) &&
         (launcher_dial.state == LAUNCHER_REPEAT))
     {
@@ -1767,6 +1894,13 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             break;
         }
 #endif
+        {
+            /* 调参观测：越过目标量与峰值转速 */
+            float past = LAUNCHER_DIAL_DIRECTION *
+                (float)((int64_t)Launcher_DialAngle() - launcher_dial_target);
+            if (past > launcher_tune_overshoot) launcher_tune_overshoot = past;
+            if (speed > launcher_tune_peak) launcher_tune_peak = speed;
+        }
         if ((Launcher_DialAtTarget(launcher_dial_target) != 0u) &&
             (speed <= (float)LAUNCHER_DIAL_SETTLE_SPEED_DPS))
         {
@@ -1777,6 +1911,9 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             }
             if ((now - launcher_dial.settle_tick) >= LAUNCHER_DIAL_SETTLE_TIME_MS)
             {
+                launcher_tune.single_ms = now - launcher_dial.state_tick;
+                launcher_tune.single_overshoot = launcher_tune_overshoot;
+                launcher_tune.single_peak_dps = launcher_tune_peak;
                 launcher_dial.completed_count++;
                 launcher_click.single_failures = 0u;
                 Launcher_DialEnterHold(now, 0u);
@@ -2054,6 +2191,7 @@ void Launcher_Init(void)
 {
     pid_ctrl_t *pid; /* 摩擦轮速度环临时指针 */
 
+    Launcher_TuneDefault();
     memset(&launcher_heat, 0, sizeof(launcher_heat));
     memset(&launcher_heat_runtime, 0, sizeof(launcher_heat_runtime));
     memset(&launcher_dial, 0, sizeof(launcher_dial));
@@ -2260,6 +2398,7 @@ void Launcher_Work(void)
     uint8_t raw_rising;
     int32_t current_angle = Launcher_DialAngle();
 
+    Launcher_TuneClamp();
     input_irq = __get_PRIMASK();
     __disable_irq();
     launcher_shoot = Board_Rx_Info.shoot_pkt;
