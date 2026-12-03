@@ -1,0 +1,80 @@
+{
+  "groups": [
+    {
+      "label": "01 结论：能不能发（先看这组）",
+      "comment": "射一次后看 accepted/rejected 计数谁在涨；rejected 涨就看 reject_reason",
+      "items": [
+        {"name": "launcher.state", "comment": "整机阶段：0休眠 1升速 2初始定位 3待发 4单发 5连发 6反退 7保留 8制动保持 9故障", "curve": "整机阶段"},
+        {"name": "launcher_dial.state", "comment": "拨盘阶段：取值同整机阶段，3待发 4单发 5连发 8制动", "curve": "拨盘阶段"},
+        {"name": "launcher.feed_block_reason", "comment": "供弹拦截：0无 1未开摩擦轮 2过洞互锁/退出延时 3整车或板间失效 4全局保护锁存 5拨盘堵转锁"},
+        {"name": "launcher_dial.reject_reason", "comment": "最近拒绝原因：0无 1热量不足 2动作未结束 3离线 4失能/互锁/未松开触发 5启动超时 6单发未完成 7摩擦轮未达速 8弹速门 9堵转保护 10开轮等待超时"},
+        {"name": "launcher_dial.accepted_count", "comment": "已受理单发次数；射击后应+1"},
+        {"name": "launcher_dial.rejected_count", "comment": "被拒绝单发次数；射击后+1说明被门控挡住"},
+        {"name": "launcher_dial.completed_count", "comment": "单发到位完成次数"},
+        {"name": "launcher_dial.timeout_count", "comment": "单发未在时限内到位次数（卡弹/阻力大）"}
+      ]
+    },
+    {
+      "label": "02 射击请求（下板发来）",
+      "items": [
+        {"name": "launcher_shoot.launch_state", "comment": "摩擦轮开关请求：1开 0关"},
+        {"name": "launcher_shoot.shoot_level", "comment": "触发电平：射击时应变1（遥控S2上拨/鼠标左键按下）", "curve": "触发电平"},
+        {"name": "launcher_shoot.shoot_mode", "comment": "模式：0单发 1连发"},
+        {"name": "launcher_shoot.ctrl_source", "comment": "来源：0遥控 1键鼠"},
+        {"name": "launcher_shoot.feed_permit", "comment": "下板供弹许可：1允许（非过洞）"},
+        {"name": "launcher_shoot.is_hole", "comment": "过洞请求：1时禁止供弹"},
+        {"name": "launcher_shoot.s2_mid", "comment": "S2消抖后在中位：1是；遥控需先回中再上拨才算新触发"},
+        {"name": "launcher_dial.trigger_ready", "comment": "已松开触发可再发：0时需先松开左键/S2回中"},
+        {"name": "launcher_dial.pending_single", "comment": "已受理、等待拨盘启动：1是"}
+      ]
+    },
+    {
+      "label": "03 发射门控条件",
+      "items": [
+        {"name": "launcher.fric_ready", "comment": "摩擦轮达速：1达速才允许单发", "curve": "摩擦轮达速"},
+        {"name": "launcher.fric_target_rpm", "comment": "摩擦轮目标转速 rpm"},
+        {"name": "launcher.fric_l_speed_rpm", "comment": "左摩擦轮反馈转速 rpm"},
+        {"name": "launcher.fric_r_speed_rpm", "comment": "右摩擦轮反馈转速 rpm"},
+        {"name": "launcher.dial_online", "comment": "拨盘电机在线：1在线"},
+        {"name": "launcher.fault", "comment": "机构故障锁存：1故障"},
+        {"name": "launcher_dial.hold_allowed", "comment": "允许拨盘保持：0时拨盘卸力"},
+        {"name": "launcher_dial.feed_allowed", "comment": "允许供弹：保持+开轮+非过洞+供弹许可 都满足时为1"},
+        {"name": "launcher_speed.source_ready", "comment": "弹速源有效：无裁判调试开关开启时整车使能即为1"},
+        {"name": "launcher_speed.feed_ready", "comment": "弹速门放行：1允许新发射"},
+        {"name": "launcher_speed.block_reason", "comment": "弹速阻止：0允许 1板间D6链路 2裁判离线 5高弹速锁止 7切换后隔离"},
+        {"name": "launcher_heat.source", "comment": "热量参数来源：0无（禁发）1裁判 2本地估算 3训练固定参数（无裁判调试）"},
+        {"name": "launcher_heat.ready", "comment": "热量参数已建立：1是"},
+        {"name": "launcher_heat.heat", "comment": "当前估算热量，热量单位；每发+10", "curve": "估算热量"},
+        {"name": "launcher_heat.heat_limit", "comment": "热量上限；训练模式为400（台架值）"},
+        {"name": "launcher_heat.remaining", "comment": "剩余热量预算 = 上限 - 当前热量"},
+        {"name": "launcher_heat.blocked", "comment": "热量停发锁定：1锁定"},
+        {"name": "launcher_heat.target_rate", "comment": "连发目标射频 发/s"}
+      ]
+    },
+    {
+      "label": "04 拨盘运动（曲线）",
+      "items": [
+        {"name": "launcher.dial_angle", "comment": "拨盘累计角度 count；一格 65536", "curve": "拨盘角度"},
+        {"name": "launcher.dial_target_angle", "comment": "拨盘目标角度 count；单发每次+65536", "curve": "拨盘目标"},
+        {"name": "launcher_dial.speed_target_dps", "comment": "拨盘速度目标 deg/s", "curve": "拨盘速度目标"},
+        {"name": "dail_motor.KT_motor_info.rx_info.speed", "comment": "拨盘反馈速度 deg/s", "curve": "拨盘反馈速度"},
+        {"name": "launcher_dial.output_current_raw", "comment": "拨盘电流指令 raw；≥1500且低速持续200ms判堵转", "curve": "拨盘电流指令"},
+        {"name": "dail_motor.KT_motor_info.rx_info.current", "comment": "拨盘反馈转矩电流 raw", "curve": "拨盘反馈电流"}
+      ]
+    },
+    {
+      "label": "05 堵转与保护",
+      "items": [
+        {"name": "launcher_protection.active", "comment": "全局保护停机中：1是"},
+        {"name": "launcher_protection.reason", "comment": "最近保护原因：1拨盘堵转 2保持过流 3摩擦轮堵转 4机构故障"},
+        {"name": "launcher_protection.count", "comment": "保护累计次数"},
+        {"name": "launcher_dial.jam_locked", "comment": "拨盘堵转卸力锁：1锁定；S2回中或重新按左键申请恢复"},
+        {"name": "launcher_dial.jam_phase", "comment": "排堵阶段：0正常 1反退 3正转确认 4卸力锁定"},
+        {"name": "launcher_click.single_failures", "comment": "连续单发堵转次数，到3卸力"},
+        {"name": "launcher_safety.jam_ms", "comment": "低速大电流持续时间 ms；≥200确认堵转"},
+        {"name": "dail_motor.KT_motor_info.rx_info.errorState", "comment": "KT驱动错误位：&0x09非0视为故障"},
+        {"name": "dail_motor.KT_motor_info.rx_info.temperature", "comment": "KT驱动温度 ℃"}
+      ]
+    }
+  ]
+}

@@ -142,8 +142,10 @@
 #define LAUNCHER_HEAT_RESUME               30.0f // 恢复余量，热量单位
 #define LAUNCHER_HEAT_MAX_RATE             15.0f // 最高射频，发/s
 #define LAUNCHER_HEAT_D3_TIMEOUT_MS        100u // 热量链路超时，ms
-#define LAUNCHER_HEAT_TRAINING_ENABLE        0u // 固定参数训练，0/1
-#define LAUNCHER_HEAT_TRAINING_LIMIT       0.0f // 训练上限，热量单位
-#define LAUNCHER_HEAT_TRAINING_COOLING     0.0f // 训练冷却，热量单位/s
+/* 无裁判台架调试：1=热量走本地训练估算、弹速门不查裁判源。比赛必须为0。 */
+#define LAUNCHER_NO_REFEREE_DEBUG            1u // 无裁判调试，0/1
+#define LAUNCHER_HEAT_TRAINING_ENABLE LAUNCHER_NO_REFEREE_DEBUG // 固定参数训练，0/1
+#define LAUNCHER_HEAT_TRAINING_LIMIT     400.0f // 训练上限，热量单位；台架值，非规则值
+#define LAUNCHER_HEAT_TRAINING_COOLING    80.0f // 训练冷却，热量单位/s；台架值，非规则值
 
 #endif

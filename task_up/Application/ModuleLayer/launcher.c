@@ -10,6 +10,10 @@
 #include "pid.h"
 #include "rp_math.h"
 
+#if LAUNCHER_NO_REFEREE_DEBUG
+#warning "LAUNCHER_NO_REFEREE_DEBUG=1: heat uses local training limit, bullet-speed gate bypassed. Set 0 before competition."
+#endif
+
 launcher_t launcher; /* 发射机构对外状态 */
 launcher_heat_t launcher_heat;
 launcher_dial_t launcher_dial;
@@ -341,10 +345,15 @@ static void Launcher_SpeedUpdate(uint32_t now, uint8_t vehicle_on,
              (age <= LAUNCHER_SPEED_WAIT_MS)) ? 1u : 0u;
     matching = ((snapshot.bullet_type == LAUNCHER_SPEED_BULLET_TYPE) &&
                 (snapshot.shooter_number == LAUNCHER_SPEED_SHOOTER_NUMBER)) ? 1u : 0u;
+#if LAUNCHER_NO_REFEREE_DEBUG
+    /* 无裁判调试：只要整车使能就视为弹速源有效，不学习也不锁止 */
+    launcher_speed.source_ready = (vehicle_on != 0u) ? 1u : 0u;
+#else
     launcher_speed.source_ready = ((vehicle_on != 0u) &&
         (snapshot.seen != 0u) &&
         ((uint32_t)(now - snapshot.rx_tick) < LAUNCHER_SPEED_LINK_MS) &&
         (snapshot.age_ms != UINT16_MAX)) ? 1u : 0u;
+#endif
 
     if (launcher_speed.source_ready == 0u)
     {
@@ -527,12 +536,14 @@ static uint8_t Launcher_SpeedReserve(void)
     uint32_t now;
     Board_GetSpeedSnapshot(&snapshot);
     now = HAL_GetTick();
+#if !LAUNCHER_NO_REFEREE_DEBUG
     if ((snapshot.event_seq != launcher_speed_runtime.last_seq) ||
         (snapshot.age_ms == UINT16_MAX) || (snapshot.seen == 0u) ||
         ((uint32_t)(now - snapshot.rx_tick) >= LAUNCHER_SPEED_LINK_MS))
     {
         return 0u;
     }
+#endif
     /* 重叠反馈只隔离学习 */
     if (launcher_speed.waiting != 0u)
     {
