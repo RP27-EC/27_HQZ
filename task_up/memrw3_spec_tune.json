@@ -18,6 +18,10 @@
         {"name": "launcher_tune.jam_current", "comment": "判堵转时反馈电流 raw"},
         {"name": "launcher_tune.jam_output", "comment": "判堵转时电流指令 raw；等于限幅说明力矩顶满"},
         {"name": "launcher_dial.jam_attempts", "comment": "连发堵转次数 0~3，到3卸力锁；越过卡住点一格自动清零"},
+        {"name": "launcher_dial.torque_tx_status", "comment": "最近力矩指令CAN发送结果：0成功 1错误 2忙 3超时"},
+        {"name": "launcher_dial.run_tx_status", "comment": "最近启机指令发送结果：0成功；非0说明电机可能未进入运行态"},
+        {"name": "dail_motor.KT_motor_info.rx_info.errorState", "comment": "KT驱动错误位：&0x09非0视为故障（低压/过温）"},
+        {"name": "dail_motor.KT_motor_info.rx_info.temperature", "comment": "KT驱动温度 ℃"},
         {"name": "launcher_dial.jam_locked", "comment": "堵转卸力锁：1锁定；S2回中或重新按左键恢复"},
         {"name": "launcher_heat.target_rate", "comment": "热量给出的连发射频 发/s（×360=连发转速）"},
         {"name": "launcher_heat.heat", "comment": "本地估算热量；到上限400附近会停发"}
@@ -38,6 +42,8 @@
         {"name": "launcher_tune.progress_output_raw", "comment": "堵转路径2满输出门限 raw，100~2000，默认1500"},
         {"name": "launcher_tune.single_friction_raw", "comment": "单发静摩擦补偿 raw，0~800，默认0；未进到位容差时按误差方向叠加，进容差撤除"},
         {"name": "launcher_tune.single_jam_counts", "comment": "单发超时判堵位移下限 count，默认16384（1/4格）；超时且位移低于此值→反退1/4格"},
+        {"name": "launcher_tune.settle_speed_dps", "comment": "单发到位转速上限 deg/s，5~500，默认80；KT静止反馈抖±30~90，太小会到位了还判超时"},
+        {"name": "launcher_tune.settle_ms", "comment": "单发到位连续确认 ms，0~200，默认20"},
         {"name": "launcher_tune.par_clamped", "comment": "参数越界被截断次数；写后增加说明写的值超范围"}
       ]
     },

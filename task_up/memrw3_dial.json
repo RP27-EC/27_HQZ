@@ -298,7 +298,7 @@
     },
     {
       "name": "launcher_safety.jam_ms",
-      "address": 536878544,
+      "address": 536878552,
       "ext_type": "U32",
       "size": 4
     },
@@ -1482,7 +1482,7 @@
                 "label": "launcher_safety",
                 "comment": "",
                 "source_name": "launcher_safety",
-                "source_address": 536878512,
+                "source_address": 536878520,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1490,11 +1490,11 @@
                     "label": "jam_ms",
                     "comment": "低速大电流持续时间 ms；≥200确认堵转",
                     "source_name": "launcher_safety.jam_ms",
-                    "source_address": 536878544,
+                    "source_address": 536878552,
                     "expanded": true,
                     "variable": {
                       "variable_name": "launcher_safety.jam_ms",
-                      "variable_address": 536878544,
+                      "variable_address": 536878552,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,

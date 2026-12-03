@@ -837,6 +837,8 @@ static void Launcher_TuneDefault(void)
     launcher_tune.progress_output_raw = LAUNCHER_PROTECT_OUTPUT_RAW;
     launcher_tune.single_friction_raw = LAUNCHER_DIAL_SINGLE_FRICTION_RAW;
     launcher_tune.single_jam_counts = LAUNCHER_DIAL_SINGLE_JAM_COUNTS;
+    launcher_tune.settle_speed_dps = (float)LAUNCHER_DIAL_SINGLE_SETTLE_SPEED_DPS;
+    launcher_tune.settle_ms = LAUNCHER_DIAL_SINGLE_SETTLE_MS;
 }
 
 static float Launcher_TuneClampF(float value, float min, float max)
@@ -887,6 +889,10 @@ static void Launcher_TuneClamp(void)
     launcher_tune.single_jam_counts =
         Launcher_TuneClampF(launcher_tune.single_jam_counts, 0.0f,
                             LAUNCHER_DIAL_ONE_SHOT_ANGLE);
+    launcher_tune.settle_speed_dps =
+        Launcher_TuneClampF(launcher_tune.settle_speed_dps, 5.0f, 500.0f);
+    launcher_tune.settle_ms =
+        Launcher_TuneClampU(launcher_tune.settle_ms, 0u, 200u);
 }
 
 /* 记录堵转判定瞬间的快照 */
@@ -1214,7 +1220,7 @@ static uint8_t Launcher_DialHoleHoldAllowed(uint32_t now)
     return 1u;
 }
 
-/* 锁定期间只重发失能 */
+/* 锁定期间只重发停止：用0x81不用0x80，0x80关闭后0x88恢复不了出力（实测解锁后指令493、反馈电流0） */
 static void Launcher_DialJamDisable(uint32_t now)
 {
     Launcher_DialClearPid();
@@ -1228,7 +1234,7 @@ static void Launcher_DialJamDisable(uint32_t now)
     {
         launcher_dial_stop_tick = now;
         launcher_dial.stop_tx_status = (uint8_t)((dail_motor.tx_W_cmd != NULL) ?
-            dail_motor.tx_W_cmd(&dail_motor, MOTOR_CLOSE_ID) : HAL_ERROR);
+            dail_motor.tx_W_cmd(&dail_motor, MOTOR_STOP_ID) : HAL_ERROR);
         launcher_dial_stopped = (launcher_dial.stop_tx_status == HAL_OK) ? 1u : 0u;
     }
 }
@@ -1948,14 +1954,14 @@ static void Launcher_DialUpdate(uint32_t now, uint8_t single_rising,
             if (speed > launcher_tune_peak) launcher_tune_peak = speed;
         }
         if ((Launcher_DialAtTarget(launcher_dial_target) != 0u) &&
-            (speed <= (float)LAUNCHER_DIAL_SETTLE_SPEED_DPS))
+            (speed <= launcher_tune.settle_speed_dps))
         {
             if (launcher_dial.settling == 0u)
             {
                 launcher_dial.settling = 1u;
                 launcher_dial.settle_tick = now;
             }
-            if ((now - launcher_dial.settle_tick) >= LAUNCHER_DIAL_SETTLE_TIME_MS)
+            if ((now - launcher_dial.settle_tick) >= launcher_tune.settle_ms)
             {
                 launcher_tune.single_ms = now - launcher_dial.state_tick;
                 launcher_tune.single_overshoot = launcher_tune_overshoot;

@@ -214,6 +214,8 @@ typedef struct
     float progress_output_raw; // 路径2满输出门限，raw
     float single_friction_raw; // 单发静摩擦补偿，raw，0~800
     float single_jam_counts; // 单发超时判堵进展下限，count
+    float settle_speed_dps; // 单发到位转速上限，deg/s，5~500
+    uint32_t settle_ms; // 单发到位连续确认，ms，0~200
     uint32_t par_clamped; // 参数被截断次数，次
 
     uint32_t single_ms; // 上一发起步到到位，ms
